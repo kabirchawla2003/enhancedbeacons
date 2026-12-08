@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "allthemodium"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "allthecompressed"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "U": {
+      "item": "allthemodium:unobtainium_block"
+    },
+    "C": {
+      "item": "allthecompressed:nether_star_block_2x"
+    },
+    "B": {
+      "item": "enhancedbeacons:enhanced_vibranium_beacon"
+    }
+  },
+  "pattern": [
+    " U ",
+    "CBC",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "enhancedbeacons:enhanced_unobtainium_beacon"
+  }
+}

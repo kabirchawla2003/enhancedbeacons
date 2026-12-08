@@ -1,0 +1,27 @@
+package com.example.enhancedbeacons.client;
+
+import com.example.enhancedbeacons.EnhancedBeacons;
+import com.example.enhancedbeacons.EnhancedBeaconsRegistries;
+
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
+@EventBusSubscriber(modid = EnhancedBeacons.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+public final class EnhancedBeaconsClient {
+    private EnhancedBeaconsClient() {
+    }
+
+    @SubscribeEvent
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(EnhancedBeaconsRegistries.ENHANCED_BEACON_MENU.get(), EnhancedBeaconScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(EnhancedBeaconsRegistries.ENHANCED_BEACON_BLOCK_ENTITY.get(), EnhancedBeaconRenderer::new);
+    }
+}

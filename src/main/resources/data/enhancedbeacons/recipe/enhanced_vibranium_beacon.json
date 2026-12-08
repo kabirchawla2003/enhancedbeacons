@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "allthemodium"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "allthetweaks"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "V": {
+      "item": "allthemodium:vibranium_block"
+    },
+    "N": {
+      "item": "allthetweaks:nether_star_block"
+    },
+    "B": {
+      "item": "enhancedbeacons:enhanced_allthemodium_beacon"
+    }
+  },
+  "pattern": [
+    " V ",
+    "NBN",
+    " N "
+  ],
+  "result": {
+    "count": 1,
+    "id": "enhancedbeacons:enhanced_vibranium_beacon"
+  }
+}

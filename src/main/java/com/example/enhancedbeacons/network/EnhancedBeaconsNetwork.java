@@ -1,0 +1,51 @@
+package com.example.enhancedbeacons.network;
+
+import java.util.Set;
+
+import com.example.enhancedbeacons.block.EnhancedBeaconBlockEntity;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.inventory.BeaconMenu;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+public final class EnhancedBeaconsNetwork {
+    private EnhancedBeaconsNetwork() {
+    }
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToServer(SetEnhancedBeaconPayload.TYPE, SetEnhancedBeaconPayload.STREAM_CODEC, EnhancedBeaconsNetwork::handle);
+    }
+
+    private static void handle(SetEnhancedBeaconPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            BlockPos pos = payload.pos();
+            Level level = player.level();
+            if (!(level.getBlockEntity(pos) instanceof EnhancedBeaconBlockEntity beacon)) {
+                return;
+            }
+            if (player.distanceToSqr(Vec3.atCenterOf(pos)) > 64.0D) {
+                return;
+            }
+            Set<Holder<MobEffect>> allowed = EnhancedBeaconBlockEntity.allowedEffects();
+            beacon.updateSettings(
+                    validEffect(payload.primary(), allowed),
+                    payload.primaryLevel(),
+                    validEffect(payload.secondary(), allowed),
+                    payload.secondaryLevel());
+        });
+    }
+
+    private static Holder<MobEffect> validEffect(int encoded, Set<Holder<MobEffect>> allowed) {
+        Holder<MobEffect> effect = BeaconMenu.decodeEffect(encoded);
+        return effect != null && allowed.contains(effect) ? effect : null;
+    }
+}
