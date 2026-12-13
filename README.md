@@ -1,6 +1,6 @@
 # Enhanced Beacons
 
-A NeoForge 1.21.1 mod for All the Mods 10 (ATM10) that unlocks beacon upgrades using Allthemodium materials.
+A NeoForge 1.21.1 mod for All the Mods 10 (ATM10) that adds crafted enhanced beacons made from Allthemodium materials.
 
 ## How it works
 
@@ -12,27 +12,32 @@ Each enhanced beacon is a crafted block. It needs a full pyramid (4 layers) made
 | Vibranium Beacon (tier 2) | `allthemodium:vibranium_block` | 3x | III |
 | Unobtainium Beacon (tier 3) | `allthemodium:unobtainium_block` | 5x | IV |
 
-Each beacon has a budget of 4 effect levels split across the primary and secondary vanilla effect choices. Fixed tier bonuses apply automatically and do not use this budget. Haste remains available in the primary/secondary picker.
+Each beacon has a budget of 4 effect levels split across the primary and secondary vanilla effect choices. Haste remains available in the picker. Tier bonuses apply automatically and do not use this budget.
 
-| Tier | Automatic bonuses |
+## Tier bonuses
+
+Bonuses are cumulative. They are fixed by the tier and cannot be picked in the GUI. The GUI shows them as read-only icons with tooltips.
+
+| Tier | Bonuses |
 |---|---|
-| Allthemodium | Night Vision, Aquaculture |
-| Vibranium | Allthemodium bonuses, plus Repair Aura and Fertility |
-| Unobtainium | Vibranium bonuses, plus Feeding and Hostile Weakening |
+| Allthemodium | Night Vision, Growth, Sapling Growth |
+| Vibranium | Allthemodium bonuses, plus Aquaculture, Repair Aura, Fertility, Breeding, XP Boost, Mining Fatigue Relief |
+| Unobtainium | Vibranium bonuses, plus Feeding, Hostile Weakening, Ore Luck, Pet Healing |
 
-Bonuses are run directly by the beacon rather than applied as passive status effects to the player. Aquaculture grants fishing luck to players with a hook cast. Repair Aura repairs one damaged hotbar item per pulse; Feeding restores hunger for players in range. Fertility periodically boosts crops near the beacon, and Hostile Weakening affects hostile mobs in its range. The GUI shows read-only bonus icons with tooltips.
+None of the bonuses are status effects on players. The beacon runs them directly:
 
-Upgrades are checked every 80 ticks, the same as vanilla beacon effects.
-
-Haste is available as a regular beacon effect. The extra-effect list includes five QoL options:
-
-- **Fertility:** periodically boosts nearby crops and stems.
-- **Feeding:** restores hunger over time.
-- **Hostile Weakening:** weakens and slows hostile mobs near affected players.
+- **Night Vision:** the vanilla effect, given to players in range.
+- **Growth:** every 2 seconds, randomly samples blocks in each loaded chunk in range (within 10 blocks above and below the beacon) and random-ticks any crops or stems it hits. Higher tiers tick each hit crop more often.
+- **Sapling Growth:** the same sampling, with a smaller sample count, for saplings.
+- **Aquaculture:** while a player in range is fishing, each catch has a chance of an extra drop.
 - **Repair Aura:** repairs one damaged item in the player's hotbar per pulse.
-- **Aquaculture:** improves fishing luck while a fishing hook is cast.
+- **Fertility:** speeds up baby animals within range. It does not affect plants.
+- **Feeding:** restores hunger for players in range.
+- **Hostile Weakening:** applies weakness and slowness to hostile mobs in range.
 
-Their strength or pulse rate scales with the selected effect level and the tier's amplifier cap. Vanilla beacons are unchanged.
+Each bonus scales with the tier's amplifier cap where it applies.
+
+Upgrades are checked every 80 ticks, the same as vanilla beacon effects. Vanilla beacons are unchanged.
 
 ## Configuration
 
@@ -41,7 +46,8 @@ Their strength or pulse rate scales with the selected effect level and the tier'
 - Base block IDs for each tier (`tierN.baseBlock`)
 - Range multipliers (`tierN.rangeMultiplier`)
 - Max amplifier per tier (`tierN.maxAmplifier`, 0 = I, 1 = II, 2 = III, 3 = IV)
-If a config file was created by an older version, remove the obsolete `extraEffectOptions` entry; bonus effects are fixed by tier now.
+
+If a config file was created by an older version, remove it so the new keys are written.
 
 ## Building
 

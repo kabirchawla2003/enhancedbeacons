@@ -1,0 +1,61 @@
+package com.example.enhancedbeacons.bonus;
+
+import java.util.Arrays;
+import java.util.List;
+
+import com.example.enhancedbeacons.EnhancedBeacons;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+
+public enum TierBonus {
+    NIGHT_VISION("night_vision", 1, vanilla("textures/mob_effect/night_vision.png"), 18),
+    GROWTH("growth", 1, own("fertility"), 18),
+    SAPLING_GROWTH("sapling_growth", 1, vanilla("textures/block/oak_sapling.png"), 16),
+    AQUACULTURE("aquaculture", 1, own("aquaculture"), 18),
+    REPAIR_AURA("repair_aura", 2, own("repair_aura"), 18),
+    FERTILITY("fertility", 2, own("fertility"), 18),
+    BREEDING("breeding", 2, own("fertility"), 18),
+    XP_BOOST("xp_boost", 2, vanilla("textures/item/experience_bottle.png"), 16),
+    MINING_FATIGUE_RELIEF("mining_fatigue_relief", 2, vanilla("textures/mob_effect/mining_fatigue.png"), 18),
+    FEEDING("feeding", 3, own("feeding"), 18),
+    HOSTILE_WEAKENING("hostile_weakening", 3, own("hostile_weakening"), 18),
+    ORE_LUCK("ore_luck", 3, vanilla("textures/mob_effect/luck.png"), 18),
+    PET_HEALING("pet_healing", 3, vanilla("textures/mob_effect/regeneration.png"), 18);
+
+    private final String id;
+    private final int minTier;
+    private final ResourceLocation icon;
+    private final int iconSize;
+
+    TierBonus(String id, int minTier, ResourceLocation icon, int iconSize) {
+        this.id = id;
+        this.minTier = minTier;
+        this.icon = icon;
+        this.iconSize = iconSize;
+    }
+
+    private static ResourceLocation vanilla(String path) {
+        return ResourceLocation.withDefaultNamespace(path);
+    }
+
+    private static ResourceLocation own(String name) {
+        return ResourceLocation.fromNamespaceAndPath(EnhancedBeacons.MODID, "textures/bonus/" + name + ".png");
+    }
+
+    public Component displayName() {
+        return Component.translatable("bonus." + EnhancedBeacons.MODID + "." + this.id);
+    }
+
+    public ResourceLocation icon() {
+        return this.icon;
+    }
+
+    public int iconSize() {
+        return this.iconSize;
+    }
+
+    public static List<TierBonus> forTier(int tier) {
+        return Arrays.stream(values()).filter(bonus -> bonus.minTier <= tier).toList();
+    }
+}

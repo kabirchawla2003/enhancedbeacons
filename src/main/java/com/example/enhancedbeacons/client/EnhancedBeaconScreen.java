@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import javax.annotation.Nullable;
 
+import com.example.enhancedbeacons.bonus.TierBonus;
 import com.example.enhancedbeacons.block.EnhancedBeaconBlockEntity;
 import com.example.enhancedbeacons.menu.EnhancedBeaconMenu;
 import com.example.enhancedbeacons.network.SetEnhancedBeaconPayload;
@@ -39,6 +40,8 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
     private static final int PRIMARY_ROW = 34;
     private static final int SECONDARY_ROW = 94;
     private static final int PASSIVE_ROW = 160;
+    private static final int BONUS_COLUMNS = 8;
+    private static final int BONUS_ROW_HEIGHT = 24;
 
     private enum Kind { PRIMARY, SECONDARY }
 
@@ -99,9 +102,12 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
                 .pos(this.leftPos + 170, this.topPos + SECONDARY_ROW + 24).size(52, 20).build());
 
         EnhancedBeaconBlockEntity beacon = beacon();
-        List<Holder<MobEffect>> passives = beacon == null ? List.of() : beacon.getPassiveEffects();
-        for (int i = 0; i < passives.size(); i++) {
-            this.addRenderableWidget(new PassiveEffectButton(this.leftPos + 8 + i * SPACING, this.topPos + PASSIVE_ROW, passives.get(i)));
+        List<TierBonus> bonuses = beacon == null ? List.of() : beacon.getBonuses();
+        for (int i = 0; i < bonuses.size(); i++) {
+            int column = i % BONUS_COLUMNS;
+            int row = i / BONUS_COLUMNS;
+            this.addRenderableWidget(new BonusButton(this.leftPos + 8 + column * SPACING,
+                    this.topPos + PASSIVE_ROW + row * BONUS_ROW_HEIGHT, bonuses.get(i)));
         }
 
         this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.apply"), button -> this.apply())
@@ -246,26 +252,27 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
         }
     }
 
-    private class PassiveEffectButton extends AbstractButton {
-        private final Holder<MobEffect> effect;
+    private class BonusButton extends AbstractButton {
+        private final TierBonus bonus;
 
-        PassiveEffectButton(int x, int y, Holder<MobEffect> effect) {
+        BonusButton(int x, int y, TierBonus bonus) {
             super(x, y, 22, 22, Component.empty());
-            this.effect = effect;
-            this.setTooltip(Tooltip.create(Component.translatable(effect.value().getDescriptionId()), null));
+            this.bonus = bonus;
+            this.setTooltip(Tooltip.create(bonus.displayName(), null));
         }
 
         @Override
         public void onPress() {
-            // Passive effects are fixed by the beacon tier.
+            // Tier bonuses are fixed by the beacon tier.
         }
 
         @Override
         public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             ResourceLocation sprite = this.isHoveredOrFocused() ? BUTTON_HIGHLIGHTED_SPRITE : BUTTON_SPRITE;
             guiGraphics.blitSprite(sprite, this.getX(), this.getY(), this.width, this.height);
-            TextureAtlasSprite icon = Minecraft.getInstance().getMobEffectTextures().get(this.effect);
-            guiGraphics.blit(this.getX() + 2, this.getY() + 2, 0, 18, 18, icon);
+            int size = this.bonus.iconSize();
+            int offset = (22 - size) / 2;
+            guiGraphics.blit(this.bonus.icon(), this.getX() + offset, this.getY() + offset, 0, 0, size, size, size, size);
         }
 
         @Override

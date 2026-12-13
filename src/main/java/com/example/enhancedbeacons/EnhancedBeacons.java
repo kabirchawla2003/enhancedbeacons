@@ -2,6 +2,7 @@ package com.example.enhancedbeacons;
 
 import org.slf4j.Logger;
 
+import com.example.enhancedbeacons.bonus.BeaconBonuses;
 import com.example.enhancedbeacons.network.EnhancedBeaconsNetwork;
 import com.mojang.logging.LogUtils;
 
@@ -10,6 +11,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 
 @Mod(EnhancedBeacons.MODID)
@@ -21,6 +23,9 @@ public class EnhancedBeacons {
         EnhancedBeaconsRegistries.register(modEventBus);
         modEventBus.addListener(EnhancedBeaconsNetwork::register);
         modEventBus.addListener(this::addCreativeTabContents);
+        NeoForge.EVENT_BUS.addListener(BeaconBonuses::onItemFished);
+        NeoForge.EVENT_BUS.addListener(BeaconBonuses::onBlockDrops);
+        NeoForge.EVENT_BUS.addListener(BeaconBonuses::onExperienceDrop);
         modContainer.registerConfig(ModConfig.Type.COMMON, EnhancedBeaconsConfig.SPEC);
     }
 

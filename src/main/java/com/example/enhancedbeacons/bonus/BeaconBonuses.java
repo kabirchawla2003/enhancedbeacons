@@ -1,0 +1,204 @@
+package com.example.enhancedbeacons.bonus;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Predicate;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.StemBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
+
+public final class BeaconBonuses {
+    private static final int PLANT_VERTICAL = 10;
+    private static final int CROP_SAMPLES_PER_CHUNK = 1075;
+    private static final int SAPLING_SAMPLES_PER_CHUNK = 538;
+    private static final float XP_BOOST_PER_LEVEL = 0.3F;
+    private static final int BOOST_WINDOW = 40;
+    private static final int BREEDING_COOLDOWN_CUT = 100;
+    private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
+    private static final Map<UUID, Map<TierBonus, Boost>> BOOSTS = new HashMap<>();
+
+    private record Boost(int amplifier, long expiresAt) {
+    }
+
+    private BeaconBonuses() {
+    }
+
+    public static void growCrops(ServerLevel level, BlockPos center, double range, int amplifier) {
+        sampleBlocks(level, center, range, CROP_SAMPLES_PER_CHUNK, amplifier + 1,
+                state -> state.getBlock() instanceof CropBlock || state.getBlock() instanceof StemBlock);
+    }
+
+    public static void growSaplings(ServerLevel level, BlockPos center, double range, int amplifier) {
+        sampleBlocks(level, center, range, SAPLING_SAMPLES_PER_CHUNK, amplifier + 1,
+                state -> state.getBlock() instanceof SaplingBlock);
+    }
+
+    private static void sampleBlocks(ServerLevel level, BlockPos center, double range, int samplesPerChunk,
+            int ticksPerHit, Predicate<BlockState> target) {
+        int minY = Math.max(level.getMinBuildHeight(), center.getY() - PLANT_VERTICAL);
+        int maxY = Math.min(level.getMaxBuildHeight() - 1, center.getY() + PLANT_VERTICAL);
+        if (minY > maxY) {
+            return;
+        }
+        RandomSource random = level.getRandom();
+        double rangeSq = range * range;
+        int chunkRadius = Mth.ceil(range / 16.0D);
+        int centerChunkX = center.getX() >> 4;
+        int centerChunkZ = center.getZ() >> 4;
+        for (int cx = centerChunkX - chunkRadius; cx <= centerChunkX + chunkRadius; cx++) {
+            for (int cz = centerChunkZ - chunkRadius; cz <= centerChunkZ + chunkRadius; cz++) {
+                if (!level.getChunkSource().hasChunk(cx, cz)) {
+                    continue;
+                }
+                for (int i = 0; i < samplesPerChunk; i++) {
+                    int x = (cx << 4) + random.nextInt(16);
+                    int z = (cz << 4) + random.nextInt(16);
+                    double dx = x - center.getX();
+                    double dz = z - center.getZ();
+                    if (dx * dx + dz * dz > rangeSq) {
+                        continue;
+                    }
+                    BlockPos pos = new BlockPos(x, minY + random.nextInt(maxY - minY + 1), z);
+                    BlockState state = level.getBlockState(pos);
+                    if (state.isRandomlyTicking() && target.test(state)) {
+                        for (int tick = 0; tick < ticksPerHit; tick++) {
+                            state.randomTick(level, pos, random);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public static void fertilizeAnimal(Animal animal, int amplifier) {
+        if (animal.isBaby()) {
+            animal.ageUp(amplifier + 1, true);
+        }
+    }
+
+    public static void shortenBreedingCooldown(Animal animal, int amplifier) {
+        if (animal.getAge() > 0) {
+            animal.setAge(Math.max(0, animal.getAge() - BREEDING_COOLDOWN_CUT * (amplifier + 1)));
+        }
+    }
+
+    public static void healPet(TamableAnimal pet, int amplifier) {
+        if (pet.isTame() && pet.getHealth() < pet.getMaxHealth()) {
+            pet.heal(0.5F * (amplifier + 1));
+        }
+    }
+
+    public static void weakenMonster(LivingEntity entity, int amplifier) {
+        if (entity.getType().getCategory() != MobCategory.MONSTER) {
+            return;
+        }
+        int strength = Math.min(amplifier, 2);
+        entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, strength, false, true));
+        entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, strength, false, true));
+    }
+
+    public static void removeMiningFatigue(Player player) {
+        if (player.hasEffect(MobEffects.DIG_SLOWDOWN)) {
+            player.removeEffect(MobEffects.DIG_SLOWDOWN);
+        }
+    }
+
+    public static void repairHotbar(Player player) {
+        for (int slot = 0; slot < 9; slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (stack.isDamageableItem() && stack.getDamageValue() > 0) {
+                stack.setDamageValue(stack.getDamageValue() - 1);
+                player.getInventory().setChanged();
+                break;
+            }
+        }
+    }
+
+    public static void feed(Player player) {
+        if (player.getFoodData().getFoodLevel() < 20) {
+            player.getFoodData().eat(1, 0.2F);
+        }
+    }
+
+    public static void markBoost(Player player, TierBonus bonus, int amplifier, long gameTime) {
+        BOOSTS.computeIfAbsent(player.getUUID(), id -> new HashMap<>())
+                .put(bonus, new Boost(amplifier, gameTime + BOOST_WINDOW));
+    }
+
+    private static int boostAmplifier(Player player, TierBonus bonus, long gameTime) {
+        Map<TierBonus, Boost> boosts = BOOSTS.get(player.getUUID());
+        Boost boost = boosts == null ? null : boosts.get(bonus);
+        if (boost == null || boost.expiresAt() < gameTime) {
+            return -1;
+        }
+        return boost.amplifier();
+    }
+
+    public static void onItemFished(ItemFishedEvent event) {
+        if (!(event.getHookEntity().getPlayerOwner() instanceof Player fisher) || fisher.level().isClientSide()) {
+            return;
+        }
+        int amplifier = boostAmplifier(fisher, TierBonus.AQUACULTURE, fisher.level().getGameTime());
+        List<ItemStack> drops = event.getDrops();
+        if (amplifier >= 0 && !drops.isEmpty() && fisher.getRandom().nextFloat() < 0.1F * (amplifier + 1)) {
+            drops.add(drops.get(0).copy());
+        }
+    }
+
+    public static void onBlockDrops(BlockDropsEvent event) {
+        if (!(event.getBreaker() instanceof Player breaker) || breaker.level().isClientSide()) {
+            return;
+        }
+        if (!event.getState().is(ORES)) {
+            return;
+        }
+        int amplifier = boostAmplifier(breaker, TierBonus.ORE_LUCK, breaker.level().getGameTime());
+        List<ItemEntity> drops = event.getDrops();
+        if (amplifier < 0 || drops.isEmpty() || breaker.getRandom().nextFloat() >= 0.1F * (amplifier + 1)) {
+            return;
+        }
+        ItemEntity first = drops.get(0);
+        drops.add(new ItemEntity(breaker.level(), first.getX(), first.getY(), first.getZ(), first.getItem().copy()));
+    }
+
+    public static void onExperienceDrop(LivingExperienceDropEvent event) {
+        if (!(event.getAttackingPlayer() instanceof Player killer) || killer.level().isClientSide()) {
+            return;
+        }
+        int amplifier = boostAmplifier(killer, TierBonus.XP_BOOST, killer.level().getGameTime());
+        int original = event.getDroppedExperience();
+        if (amplifier < 0 || original <= 0) {
+            return;
+        }
+        float exact = original * XP_BOOST_PER_LEVEL * (amplifier + 1);
+        int extra = (int) exact;
+        if (killer.getRandom().nextFloat() < exact - extra) {
+            extra++;
+        }
+        event.setDroppedExperience(original + extra);
+    }
+}

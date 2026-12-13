@@ -8,11 +8,8 @@ import javax.annotation.Nullable;
 
 import com.example.enhancedbeacons.EnhancedBeaconsConfig;
 import com.example.enhancedbeacons.EnhancedBeaconsRegistries;
-import com.example.enhancedbeacons.effect.AquacultureEffect;
-import com.example.enhancedbeacons.effect.FeedingEffect;
-import com.example.enhancedbeacons.effect.FertilityEffect;
-import com.example.enhancedbeacons.effect.HostileWeakeningEffect;
-import com.example.enhancedbeacons.effect.RepairAuraEffect;
+import com.example.enhancedbeacons.bonus.BeaconBonuses;
+import com.example.enhancedbeacons.bonus.TierBonus;
 import com.example.enhancedbeacons.menu.EnhancedBeaconMenu;
 
 import net.minecraft.core.BlockPos;
@@ -28,6 +25,9 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -114,26 +114,56 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
 
     private void applyTierBonuses(Level level, BlockPos pos) {
         long gameTime = level.getGameTime();
-        int passiveAmplifier = Math.min(Math.max(0, getTier() - 1), maxAmplifier());
+        int tier = getTier();
+        int passiveAmplifier = Math.min(Math.max(0, tier - 1), maxAmplifier());
+        double range = getRange();
+        AABB area = new AABB(pos).inflate(range).expandTowards(0.0D, level.getHeight(), 0.0D);
 
-        if (getTier() >= 2 && gameTime % 40L == 0L && level instanceof ServerLevel serverLevel) {
-            FertilityEffect.applyAround(serverLevel, pos, passiveAmplifier);
-        }
-        if (getTier() >= 3 && gameTime % 20L == 0L) {
-            HostileWeakeningEffect.applyAround(level, pos, getRange(), passiveAmplifier);
+        if (tier >= 1 && gameTime % 40L == 0L && level instanceof ServerLevel serverLevel) {
+            BeaconBonuses.growCrops(serverLevel, pos, range, passiveAmplifier);
+            BeaconBonuses.growSaplings(serverLevel, pos, range, passiveAmplifier);
         }
 
-        AABB area = new AABB(pos).inflate(getRange()).expandTowards(0.0D, level.getHeight(), 0.0D);
-        for (Player player : level.getEntitiesOfClass(Player.class, area)) {
-            if (gameTime % 20L == 0L) {
-                AquacultureEffect.applyTo(player, passiveAmplifier);
+        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, area);
+        boolean fortyTicks = gameTime % 40L == 0L;
+        boolean twentyTicks = gameTime % 20L == 0L;
+        for (LivingEntity entity : entities) {
+            if (tier >= 2 && fortyTicks && entity instanceof Animal animal) {
+                BeaconBonuses.fertilizeAnimal(animal, passiveAmplifier);
+                BeaconBonuses.shortenBreedingCooldown(animal, passiveAmplifier);
             }
-            if (getTier() >= 2 && gameTime % Math.max(20, 80 >> passiveAmplifier) == 0L) {
-                RepairAuraEffect.applyTo(player);
+            if (tier >= 3 && fortyTicks && entity instanceof TamableAnimal pet) {
+                BeaconBonuses.healPet(pet, passiveAmplifier);
             }
-            if (getTier() >= 3 && gameTime % Math.max(20, 200 >> passiveAmplifier) == 0L) {
-                FeedingEffect.applyTo(player);
+            if (tier >= 3 && twentyTicks) {
+                BeaconBonuses.weakenMonster(entity, passiveAmplifier);
             }
+            if (entity instanceof Player player) {
+                applyPlayerBonuses(player, tier, passiveAmplifier, gameTime);
+            }
+        }
+    }
+
+    private static void applyPlayerBonuses(Player player, int tier, int passiveAmplifier, long gameTime) {
+        if (gameTime % 20L == 0L) {
+            if (player.fishing != null) {
+                BeaconBonuses.markBoost(player, TierBonus.AQUACULTURE, passiveAmplifier, gameTime);
+            }
+            if (tier >= 3) {
+                BeaconBonuses.markBoost(player, TierBonus.ORE_LUCK, passiveAmplifier, gameTime);
+            }
+            if (tier >= 2) {
+                BeaconBonuses.markBoost(player, TierBonus.XP_BOOST, passiveAmplifier, gameTime);
+            }
+            if (tier >= 2) {
+                BeaconBonuses.removeMiningFatigue(player);
+            }
+        }
+        if (tier >= 2 && gameTime % Math.max(20, 80 >> passiveAmplifier) == 0L) {
+            BeaconBonuses.repairHotbar(player);
+        }
+        if (tier >= 3 && gameTime % Math.max(20, 200 >> passiveAmplifier) == 0L) {
+            BeaconBonuses.feed(player);
         }
     }
 
@@ -243,19 +273,8 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         return allowed;
     }
 
-    public List<Holder<MobEffect>> getPassiveEffects() {
-        List<Holder<MobEffect>> effects = new ArrayList<>();
-        effects.add(MobEffects.NIGHT_VISION);
-        effects.add(EnhancedBeaconsRegistries.AQUACULTURE.getDelegate());
-        if (getTier() >= 2) {
-            effects.add(EnhancedBeaconsRegistries.REPAIR_AURA.getDelegate());
-            effects.add(EnhancedBeaconsRegistries.FERTILITY.getDelegate());
-        }
-        if (getTier() >= 3) {
-            effects.add(EnhancedBeaconsRegistries.FEEDING.getDelegate());
-            effects.add(EnhancedBeaconsRegistries.HOSTILE_WEAKENING.getDelegate());
-        }
-        return effects;
+    public List<TierBonus> getBonuses() {
+        return TierBonus.forTier(getTier());
     }
 
     private static void storeEffect(CompoundTag tag, String key, @Nullable Holder<MobEffect> effect) {

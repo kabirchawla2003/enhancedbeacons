@@ -2,15 +2,9 @@ package com.example.enhancedbeacons;
 
 import com.example.enhancedbeacons.block.EnhancedBeaconBlock;
 import com.example.enhancedbeacons.block.EnhancedBeaconBlockEntity;
-import com.example.enhancedbeacons.effect.FertilityEffect;
-import com.example.enhancedbeacons.effect.FeedingEffect;
-import com.example.enhancedbeacons.effect.HostileWeakeningEffect;
-import com.example.enhancedbeacons.effect.RepairAuraEffect;
-import com.example.enhancedbeacons.effect.AquacultureEffect;
 import com.example.enhancedbeacons.menu.EnhancedBeaconMenu;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -27,14 +21,6 @@ public final class EnhancedBeaconsRegistries {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(EnhancedBeacons.MODID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, EnhancedBeacons.MODID);
     public static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(BuiltInRegistries.MENU, EnhancedBeacons.MODID);
-    public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(BuiltInRegistries.MOB_EFFECT, EnhancedBeacons.MODID);
-
-    public static final DeferredHolder<MobEffect, FertilityEffect> FERTILITY = MOB_EFFECTS.register("fertility", FertilityEffect::new);
-    public static final DeferredHolder<MobEffect, FeedingEffect> FEEDING = MOB_EFFECTS.register("feeding", FeedingEffect::new);
-    public static final DeferredHolder<MobEffect, HostileWeakeningEffect> HOSTILE_WEAKENING = MOB_EFFECTS.register("hostile_weakening", HostileWeakeningEffect::new);
-    public static final DeferredHolder<MobEffect, RepairAuraEffect> REPAIR_AURA = MOB_EFFECTS.register("repair_aura", RepairAuraEffect::new);
-    public static final DeferredHolder<MobEffect, AquacultureEffect> AQUACULTURE = MOB_EFFECTS.register("aquaculture", AquacultureEffect::new);
-
     public static final DeferredBlock<EnhancedBeaconBlock> ALLTHEMODIUM_ENHANCED_BEACON = registerBeacon("enhanced_allthemodium_beacon", 1);
     public static final DeferredBlock<EnhancedBeaconBlock> VIBRANIUM_ENHANCED_BEACON = registerBeacon("enhanced_vibranium_beacon", 2);
     public static final DeferredBlock<EnhancedBeaconBlock> UNOBTAINIUM_ENHANCED_BEACON = registerBeacon("enhanced_unobtainium_beacon", 3);
@@ -56,7 +42,6 @@ public final class EnhancedBeaconsRegistries {
         ITEMS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);
         MENU_TYPES.register(modEventBus);
-        MOB_EFFECTS.register(modEventBus);
     }
 
     private static DeferredBlock<EnhancedBeaconBlock> registerBeacon(String name, int tier) {
