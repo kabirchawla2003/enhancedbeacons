@@ -15,6 +15,7 @@
   "bonus.enhancedbeacons.ore_luck": "Ore Luck",
   "bonus.enhancedbeacons.pet_healing": "Pet Healing",
   "bonus.enhancedbeacons.hostile_weakening": "Hostile Weakening",
+  "message.enhancedbeacons.no_place_other": "Enhanced beacons cannot be placed in The Other",
   "gui.enhancedbeacons.clear": "Clear",
   "gui.enhancedbeacons.primary": "Primary",
   "gui.enhancedbeacons.secondary": "Secondary",

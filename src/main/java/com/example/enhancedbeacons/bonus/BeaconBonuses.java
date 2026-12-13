@@ -8,6 +8,8 @@ import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -28,67 +30,81 @@ import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
 public final class BeaconBonuses {
     private static final int PLANT_VERTICAL = 10;
+    private static final int PLANT_CYCLE = 80;
     private static final int CROP_SAMPLES_PER_CHUNK = 1075;
     private static final int SAPLING_SAMPLES_PER_CHUNK = 538;
+    private static final Predicate<BlockState> CROP_TARGET = state -> state.getBlock() instanceof CropBlock || state.getBlock() instanceof StemBlock;
+    private static final Predicate<BlockState> SAPLING_TARGET = state -> state.getBlock() instanceof SaplingBlock;
     private static final float XP_BOOST_PER_LEVEL = 0.3F;
     private static final int BOOST_WINDOW = 40;
     private static final int BREEDING_COOLDOWN_CUT = 100;
     private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
     private static final Map<UUID, Map<TierBonus, Boost>> BOOSTS = new HashMap<>();
 
-    private record Boost(int amplifier, long expiresAt) {
+    private record Boost(int amplifier, long expiresAt, ResourceKey<Level> dimension) {
     }
 
     private BeaconBonuses() {
     }
 
-    public static void growCrops(ServerLevel level, BlockPos center, double range, int amplifier) {
-        sampleBlocks(level, center, range, CROP_SAMPLES_PER_CHUNK, amplifier + 1,
-                state -> state.getBlock() instanceof CropBlock || state.getBlock() instanceof StemBlock);
-    }
-
-    public static void growSaplings(ServerLevel level, BlockPos center, double range, int amplifier) {
-        sampleBlocks(level, center, range, SAPLING_SAMPLES_PER_CHUNK, amplifier + 1,
-                state -> state.getBlock() instanceof SaplingBlock);
-    }
-
-    private static void sampleBlocks(ServerLevel level, BlockPos center, double range, int samplesPerChunk,
-            int ticksPerHit, Predicate<BlockState> target) {
+    public static void growPlants(ServerLevel level, BlockPos center, double range, int amplifier) {
         int minY = Math.max(level.getMinBuildHeight(), center.getY() - PLANT_VERTICAL);
         int maxY = Math.min(level.getMaxBuildHeight() - 1, center.getY() + PLANT_VERTICAL);
         if (minY > maxY) {
             return;
         }
-        RandomSource random = level.getRandom();
+        int offset = Math.floorMod(center.asLong(), PLANT_CYCLE);
+        int phase = Math.floorMod(level.getGameTime() + offset, PLANT_CYCLE);
+        int ticksPerHit = 2 * (amplifier + 1);
         double rangeSq = range * range;
         int chunkRadius = Mth.ceil(range / 16.0D);
         int centerChunkX = center.getX() >> 4;
         int centerChunkZ = center.getZ() >> 4;
+        int index = 0;
         for (int cx = centerChunkX - chunkRadius; cx <= centerChunkX + chunkRadius; cx++) {
             for (int cz = centerChunkZ - chunkRadius; cz <= centerChunkZ + chunkRadius; cz++) {
-                if (!level.getChunkSource().hasChunk(cx, cz)) {
+                if (index++ % PLANT_CYCLE != phase) {
                     continue;
                 }
-                for (int i = 0; i < samplesPerChunk; i++) {
-                    int x = (cx << 4) + random.nextInt(16);
-                    int z = (cz << 4) + random.nextInt(16);
-                    double dx = x - center.getX();
-                    double dz = z - center.getZ();
-                    if (dx * dx + dz * dz > rangeSq) {
-                        continue;
-                    }
-                    BlockPos pos = new BlockPos(x, minY + random.nextInt(maxY - minY + 1), z);
-                    BlockState state = level.getBlockState(pos);
-                    if (state.isRandomlyTicking() && target.test(state)) {
-                        for (int tick = 0; tick < ticksPerHit; tick++) {
-                            state.randomTick(level, pos, random);
-                        }
-                    }
+                if (!level.getChunkSource().hasChunk(cx, cz) || !chunkInRange(cx, cz, center, rangeSq)) {
+                    continue;
+                }
+                sampleChunk(level, cx, cz, center, rangeSq, minY, maxY, CROP_SAMPLES_PER_CHUNK, ticksPerHit, CROP_TARGET);
+                sampleChunk(level, cx, cz, center, rangeSq, minY, maxY, SAPLING_SAMPLES_PER_CHUNK, ticksPerHit, SAPLING_TARGET);
+            }
+        }
+    }
+
+    private static boolean chunkInRange(int cx, int cz, BlockPos center, double rangeSq) {
+        double nearestX = Mth.clamp(center.getX(), cx << 4, (cx << 4) + 15);
+        double nearestZ = Mth.clamp(center.getZ(), cz << 4, (cz << 4) + 15);
+        double dx = nearestX - center.getX();
+        double dz = nearestZ - center.getZ();
+        return dx * dx + dz * dz <= rangeSq;
+    }
+
+    private static void sampleChunk(ServerLevel level, int cx, int cz, BlockPos center, double rangeSq, int minY, int maxY,
+            int samples, int ticksPerHit, Predicate<BlockState> target) {
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < samples; i++) {
+            int x = (cx << 4) + random.nextInt(16);
+            int z = (cz << 4) + random.nextInt(16);
+            double dx = x - center.getX();
+            double dz = z - center.getZ();
+            if (dx * dx + dz * dz > rangeSq) {
+                continue;
+            }
+            BlockPos pos = new BlockPos(x, minY + random.nextInt(maxY - minY + 1), z);
+            BlockState state = level.getBlockState(pos);
+            if (state.isRandomlyTicking() && target.test(state)) {
+                for (int tick = 0; tick < ticksPerHit; tick++) {
+                    state.randomTick(level, pos, random);
                 }
             }
         }
@@ -119,6 +135,10 @@ public final class BeaconBonuses {
         int strength = Math.min(amplifier, 2);
         entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, strength, false, true));
         entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, strength, false, true));
+        float room = entity.getHealth() - 1.0F;
+        if (room > 0.0F) {
+            entity.hurt(entity.damageSources().magic(), Math.min(0.5F * (amplifier + 1), room));
+        }
     }
 
     public static void removeMiningFatigue(Player player) {
@@ -146,16 +166,27 @@ public final class BeaconBonuses {
 
     public static void markBoost(Player player, TierBonus bonus, int amplifier, long gameTime) {
         BOOSTS.computeIfAbsent(player.getUUID(), id -> new HashMap<>())
-                .put(bonus, new Boost(amplifier, gameTime + BOOST_WINDOW));
+                .put(bonus, new Boost(amplifier, gameTime + BOOST_WINDOW, player.level().dimension()));
     }
 
     private static int boostAmplifier(Player player, TierBonus bonus, long gameTime) {
         Map<TierBonus, Boost> boosts = BOOSTS.get(player.getUUID());
         Boost boost = boosts == null ? null : boosts.get(bonus);
-        if (boost == null || boost.expiresAt() < gameTime) {
+        if (boost == null) {
+            return -1;
+        }
+        if (boost.expiresAt() < gameTime) {
+            boosts.remove(bonus);
+            return -1;
+        }
+        if (!boost.dimension().equals(player.level().dimension())) {
             return -1;
         }
         return boost.amplifier();
+    }
+
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        BOOSTS.remove(event.getEntity().getUUID());
     }
 
     public static void onItemFished(ItemFishedEvent event) {

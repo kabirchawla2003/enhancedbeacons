@@ -4,6 +4,9 @@ import com.example.enhancedbeacons.EnhancedBeacons;
 import com.example.enhancedbeacons.EnhancedBeaconsRegistries;
 
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -13,6 +16,15 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 @EventBusSubscriber(modid = EnhancedBeacons.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class EnhancedBeaconsClient {
     private EnhancedBeaconsClient() {
+    }
+
+    @SubscribeEvent
+    public static void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            ItemBlockRenderTypes.setRenderLayer(EnhancedBeaconsRegistries.ALLTHEMODIUM_ENHANCED_BEACON.get(), RenderType.translucent());
+            ItemBlockRenderTypes.setRenderLayer(EnhancedBeaconsRegistries.VIBRANIUM_ENHANCED_BEACON.get(), RenderType.translucent());
+            ItemBlockRenderTypes.setRenderLayer(EnhancedBeaconsRegistries.UNOBTAINIUM_ENHANCED_BEACON.get(), RenderType.translucent());
+        });
     }
 
     @SubscribeEvent

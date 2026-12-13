@@ -56,7 +56,7 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
     public EnhancedBeaconScreen(EnhancedBeaconMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 230;
-        this.imageHeight = 244;
+        this.imageHeight = 264;
         EnhancedBeaconBlockEntity beacon = beacon();
         this.cap = beacon == null ? 1 : beacon.getMaxLevel();
         if (beacon != null) {
@@ -111,9 +111,9 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
         }
 
         this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.apply"), button -> this.apply())
-                .pos(this.leftPos + 8, this.topPos + 216).size(100, 20).build());
+                .pos(this.leftPos + 8, this.topPos + 240).size(100, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.close"), button -> this.onClose())
-                .pos(this.leftPos + 122, this.topPos + 216).size(100, 20).build());
+                .pos(this.leftPos + 122, this.topPos + 240).size(100, 20).build());
         refreshLevelButtons();
     }
 
@@ -203,7 +203,7 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
         guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.primary"), 8, 24, 0xE0E0E0, false);
         guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.secondary"), 8, 84, 0xE0E0E0, false);
         guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.passives"), 8, 148, 0xE0E0E0, false);
-        guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.budget", totalLevels(), BUDGET), 8, 187, 0xFFFFFF, false);
+        guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.budget", totalLevels(), BUDGET), 8, 210, 0xFFFFFF, false);
 
         EnhancedBeaconBlockEntity beacon = beacon();
         if (beacon != null) {
@@ -211,7 +211,7 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
             Component status = active
                     ? Component.translatable("gui.enhancedbeacons.status_active", beacon.getLevels(), (int) beacon.getRange())
                     : Component.translatable("gui.enhancedbeacons.status_incomplete", beacon.getLevels(), EnhancedBeaconBlockEntity.FULL_LAYERS);
-            guiGraphics.drawString(this.font, status, 8, 199, active ? 0xA0FFA0 : 0xFF8080, false);
+            guiGraphics.drawString(this.font, status, 8, 222, active ? 0xA0FFA0 : 0xFF8080, false);
         }
     }
 

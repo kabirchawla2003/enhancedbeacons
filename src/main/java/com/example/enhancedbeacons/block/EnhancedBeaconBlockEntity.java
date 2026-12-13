@@ -1,6 +1,6 @@
 package com.example.enhancedbeacons.block;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -73,6 +73,9 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         if (beacon.isActive() && gameTime % 10L == 0L) {
             beacon.applyTierBonuses(level, pos);
         }
+        if (beacon.isActive() && level instanceof ServerLevel serverLevel) {
+            BeaconBonuses.growPlants(serverLevel, pos, beacon.getRange(), beacon.passiveAmplifier());
+        }
     }
 
     private static int countLayers(Level level, BlockPos pos, @Nullable Block base) {
@@ -115,14 +118,9 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     private void applyTierBonuses(Level level, BlockPos pos) {
         long gameTime = level.getGameTime();
         int tier = getTier();
-        int passiveAmplifier = Math.min(Math.max(0, tier - 1), maxAmplifier());
+        int passiveAmplifier = passiveAmplifier();
         double range = getRange();
         AABB area = new AABB(pos).inflate(range).expandTowards(0.0D, level.getHeight(), 0.0D);
-
-        if (tier >= 1 && gameTime % 40L == 0L && level instanceof ServerLevel serverLevel) {
-            BeaconBonuses.growCrops(serverLevel, pos, range, passiveAmplifier);
-            BeaconBonuses.growSaplings(serverLevel, pos, range, passiveAmplifier);
-        }
 
         List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, area);
         boolean fortyTicks = gameTime % 40L == 0L;
@@ -165,6 +163,10 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         if (tier >= 3 && gameTime % Math.max(20, 200 >> passiveAmplifier) == 0L) {
             BeaconBonuses.feed(player);
         }
+    }
+
+    private int passiveAmplifier() {
+        return Math.min(Math.max(0, getTier() - 1), maxAmplifier());
     }
 
     private static int amplifier(int level) {
@@ -268,7 +270,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     }
 
     public static Set<Holder<MobEffect>> allowedEffects() {
-        Set<Holder<MobEffect>> allowed = new java.util.HashSet<>();
+        Set<Holder<MobEffect>> allowed = new HashSet<>();
         BeaconBlockEntity.BEACON_EFFECTS.forEach(allowed::addAll);
         return allowed;
     }

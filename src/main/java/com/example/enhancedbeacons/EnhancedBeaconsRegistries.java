@@ -2,9 +2,11 @@ package com.example.enhancedbeacons;
 
 import com.example.enhancedbeacons.block.EnhancedBeaconBlock;
 import com.example.enhancedbeacons.block.EnhancedBeaconBlockEntity;
+import com.example.enhancedbeacons.block.EnhancedBeaconItem;
 import com.example.enhancedbeacons.menu.EnhancedBeaconMenu;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -46,7 +48,7 @@ public final class EnhancedBeaconsRegistries {
 
     private static DeferredBlock<EnhancedBeaconBlock> registerBeacon(String name, int tier) {
         DeferredBlock<EnhancedBeaconBlock> block = BLOCKS.register(name, () -> new EnhancedBeaconBlock(beaconProperties(), tier));
-        ITEMS.registerSimpleBlockItem(name, block);
+        ITEMS.register(name, () -> new EnhancedBeaconItem(block.get(), new Item.Properties()));
         return block;
     }
 

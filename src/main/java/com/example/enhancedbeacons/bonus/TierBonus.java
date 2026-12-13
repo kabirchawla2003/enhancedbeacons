@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public enum TierBonus {
     NIGHT_VISION("night_vision", 1, vanilla("textures/mob_effect/night_vision.png"), 18),
-    GROWTH("growth", 1, own("fertility"), 18),
+    GROWTH("growth", 1, own("growth"), 18),
     SAPLING_GROWTH("sapling_growth", 1, vanilla("textures/block/oak_sapling.png"), 16),
     AQUACULTURE("aquaculture", 1, own("aquaculture"), 18),
     REPAIR_AURA("repair_aura", 2, own("repair_aura"), 18),

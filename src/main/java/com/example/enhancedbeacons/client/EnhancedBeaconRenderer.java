@@ -80,6 +80,7 @@ public class EnhancedBeaconRenderer implements BlockEntityRenderer<EnhancedBeaco
         return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0D, BeaconRenderer.MAX_RENDER_Y, pos.getZ() + 1.0D);
     }
 
+    @Override
     public boolean shouldRenderOffScreen(EnhancedBeaconBlockEntity beacon) {
         return true;
     }

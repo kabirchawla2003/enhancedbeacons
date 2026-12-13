@@ -22,7 +22,7 @@ public class EnhancedBeaconsConfig {
             .comment("Range multiplier for tier 2.")
             .defineInRange("tier2.rangeMultiplier", 3.0D, 0.1D, 100.0D);
     public static final ModConfigSpec.DoubleValue TIER3_RANGE = BUILDER
-            .comment("Range multiplier for tier 3.")
+            .comment("Range multiplier for tier 3. Crop and sapling growth cost grows with the square of this value; lower it on busy servers.")
             .defineInRange("tier3.rangeMultiplier", 5.0D, 0.1D, 100.0D);
 
     public static final ModConfigSpec.IntValue TIER1_MAX_AMPLIFIER = BUILDER
