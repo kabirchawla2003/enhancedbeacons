@@ -2,7 +2,9 @@
 
 # Enhanced Beacons
 
-**Three crafted beacon tiers for All the Mods 10, with their own GUI, beam, and bonuses.**
+**Regular beacons went to the gym. Now they're buff. 💪**
+
+Three crafted beacon tiers for All the Mods 10, each with its own GUI, beam, and bonus perks.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62B47A)
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.235-F16436)
@@ -12,64 +14,66 @@
 
 </div>
 
-## ✨ Features
+## ✨ What's inside
 
-- 🟨 **Three tiers:** Allthemodium, Vibranium, and Unobtainium beacons, each crafted from ATM materials.
-- 🧱 **Full pyramid required:** a 4-layer pyramid of the matching ATM block. Iron, gold, and other blocks don't count.
-- 🎛️ **Separate GUI:** primary and secondary effect pickers, Haste included, with a 4-level budget.
-- 🎁 **Tier bonuses:** fixed by tier, cumulative, and shown as read-only icons with tooltips.
-- 🔦 **Vanilla still works:** vanilla beacon effects still apply, and vanilla beacons are unchanged.
+- 🟨 **Three tiers:** Allthemodium, Vibranium, and Unobtainium beacons. Each one is crafted from ATM materials.
+- 🧱 **Build the pyramid, get the power:** a 4-layer pyramid of the matching ATM block. Iron and gold? Nice try. 😅
+- 🎛️ **Its own GUI:** pick a primary and secondary effect (Haste is in there too!) with a 4-level budget.
+- 🎁 **Free perks:** tier bonuses come automatically, stack as you upgrade, and show up as icons with tooltips.
+- 🔦 **Vanilla still friends:** normal beacon effects still work, and vanilla beacons are left alone.
 
 ![Placed Unobtainium beacon](docs/screenshots/placed.png)
 
 ![Enhanced beacon GUI](docs/screenshots/gui.png)
 
-## 📦 Installation
+## 📦 Get it
 
-1. Install NeoForge 21.1.235 for Minecraft 1.21.1, or use **All the Mods 10 8.x**.
-2. Download `enhancedbeacons-<version>.jar` from the Releases page.
-3. Drop it into your `mods` folder and launch the game.
+1. Install NeoForge 21.1.235 for Minecraft 1.21.1, or just use **All the Mods 10 8.x**.
+2. Grab `enhancedbeacons-<version>.jar` from the Releases page.
+3. Drop it in your `mods` folder and go shine. ✨
 
-## 🏗️ How it works
+## 🏗️ Build your beacon
 
-Each enhanced beacon is a crafted block. It needs a full pyramid (4 layers) made only of its matching base block. If the pyramid is incomplete, the beacon does nothing: no effects, no bonuses, and no growth. The GUI shows how many layers are complete.
+Each enhanced beacon is a crafted block. Build a full 4-layer pyramid out of its matching base block, and it springs to life. If the pyramid is incomplete, the beacon just sits there looking pretty: no effects, no bonuses, no growth.
 
-Enhanced beacons cannot be placed in The Other (`allthemodium:the_other`).
+The GUI tells you how many layers are complete, so no guessing.
 
-| Beacon | Base block | Default range | Default max level |
+🚫 Enhanced beacons can't be placed in The Other (`allthemodium:the_other`). Sorry, The Other has its own rules.
+
+| Beacon | Base block | Range | Max level |
 |---|---|---|---|
-| Allthemodium Beacon (tier 1) | `allthemodium:allthemodium_block` | 2x | II |
-| Vibranium Beacon (tier 2) | `allthemodium:vibranium_block` | 3x | III |
-| Unobtainium Beacon (tier 3) | `allthemodium:unobtainium_block` | 5x | IV |
+| 🟨 Allthemodium Beacon (tier 1) | `allthemodium:allthemodium_block` | 2x | II |
+| 🟩 Vibranium Beacon (tier 2) | `allthemodium:vibranium_block` | 3x | III |
+| 🟪 Unobtainium Beacon (tier 3) | `allthemodium:unobtainium_block` | 5x | IV |
 
-Each beacon has a budget of 4 effect levels split across the primary and secondary vanilla effect choices. Clear either row to put all 4 levels into one effect. Tier bonuses do not use this budget.
+Each beacon gets 4 effect levels to split between its primary and secondary effects. Clear a row to dump all 4 levels into one effect. Tier bonuses don't count against this budget, so they're a free bonus. 🎉
 
 ## 🎁 Tier bonuses
 
-Bonuses are cumulative: each tier includes the bonuses of the tier below it. They are fixed by tier and can't be picked in the GUI.
+Bonuses stack: each tier keeps everything from the tier below it. You can't pick them in the GUI. You just get them.
 
 | Tier | Bonuses |
 |---|---|
-| Allthemodium | Night Vision, Growth, Sapling Growth, Aquaculture |
-| Vibranium | Allthemodium bonuses, plus Repair Aura, Fertility, Breeding, XP Boost, Mining Fatigue Relief |
-| Unobtainium | Vibranium bonuses, plus Feeding, Hostile Weakening, Ore Luck, Pet Healing |
+| 🟨 Allthemodium | Night Vision, Growth, Sapling Growth, Aquaculture |
+| 🟩 Vibranium | Everything above, plus Repair Aura, Fertility, Breeding, XP Boost, Mining Fatigue Relief |
+| 🟪 Unobtainium | Everything above, plus Feeding, Hostile Weakening, Ore Luck, Pet Healing |
 
-None of the bonuses are status effects on players. The beacon runs them directly. Block checks (Growth and Sapling Growth) reach 10 blocks above and below the beacon. Everything else uses the full height.
+None of these show up as status effects on you. The beacon handles them directly. Growth and Sapling Growth check 10 blocks up and down. Everything else uses the full height.
 
 <details>
-<summary><b>Bonus details</b></summary>
+<summary><b>🔍 Bonus details (click to peek)</b></summary>
 
 - **Night Vision:** the vanilla effect, hidden, given to players in range.
 - **Growth:** randomly samples crops and stems in range and gives them extra random ticks. Each chunk is sampled every 4 seconds, and the work is spread across ticks to avoid lag spikes.
-- **Sapling Growth:** the same sampling for saplings.
+- **Sapling Growth:** the same sampling, for saplings.
 - **Aquaculture:** while a player in range is fishing, each catch has a chance of an extra copy of the first drop.
 - **Repair Aura:** repairs one damaged item in the player's hotbar per pulse.
-- **Fertility:** speeds up baby animals in range. It does not affect plants.
+- **Fertility:** speeds up baby animals in range. Plants are not affected.
 - **Breeding:** shortens the breeding cooldown of animals in range.
 - **XP Boost:** players in range get extra experience from kills.
 - **Mining Fatigue Relief:** removes Mining Fatigue from players in range.
 - **Feeding:** restores hunger for players in range.
-- **Hostile Weakening:** applies weakness and slowness to hostile mobs in range. It also deals a small magic damage tick, which cannot take a mob below 1 HP.
+- **Hostile Weakening:** applies weakness and slowness to hostile mobs in range. It also deals a small magic damage tick, which can't take a mob below 1 HP.
 - **Ore Luck:** breaking an ore in range can give an extra drop.
 - **Pet Healing:** heals tamed pets in range.
 
@@ -79,15 +83,15 @@ Bonus strength comes from the tier, not the GUI levels. Tier 1 uses level I, tie
 
 ## ⚙️ Configuration
 
-`config/enhancedbeacons-common.toml` is created on first launch. You can change:
+`config/enhancedbeacons-common.toml` appears on first launch. You can tweak:
 
 - Base block IDs for each tier (`tierN.baseBlock`)
 - Range multipliers (`tierN.rangeMultiplier`)
-- Max amplifier per tier (`tierN.maxAmplifier`, 0 = I, 1 = II, 2 = III, 3 = IV)
+- Max level per tier (`tierN.maxAmplifier`, 0 = I, 1 = II, 2 = III, 3 = IV)
 
-Config changes need a game restart. If you upgrade from an older version, delete the old config file so the new keys are written.
+Config changes need a restart. Upgrading from an older version? Delete the old config so the new keys get written.
 
-Higher tier 3 ranges make crop and sapling growth more expensive on busy servers.
+⚠️ Tier 3 range makes crop and sapling growth more expensive on busy servers.
 
 ## 🛠️ Building
 
@@ -97,16 +101,16 @@ Requires JDK 21.
 gradlew build
 ```
 
-The jar is written to `build/libs/`.
+The jar lands in `build/libs/`.
 
 ## 🧩 Compatibility
 
-Built for NeoForge 21.1.235 and Minecraft 1.21.1. Block IDs were checked against Allthemodium 3.0.1 from All the Mods 10 8.0, and the mod has been tested in game in that pack.
+Built for NeoForge 21.1.235 and Minecraft 1.21.1. Block IDs were checked against Allthemodium 3.0.1 from All the Mods 10 8.0, and it's been tested in game in that pack.
 
 ## 📜 License
 
 Free and open source under the [Apache License 2.0](LICENSE). Made by [kabirchawla2003](https://github.com/kabirchawla2003).
 
-If you repost or repackage the mod, please keep the [NOTICE](NOTICE) file with it.
+Feel free to change it and use it as you like! 🎉 Just please mention the original repo: [github.com/kabirchawla2003/enhancedbeacons](https://github.com/kabirchawla2003/enhancedbeacons). If you repost or repackage the mod, please keep the [NOTICE](NOTICE) file with it.
 
 Not affiliated with Mojang, Microsoft, or the Allthemodium team.
