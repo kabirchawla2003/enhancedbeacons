@@ -105,8 +105,8 @@ Built for NeoForge 21.1.235 and Minecraft 1.21.1. Block IDs were checked against
 
 ## 📜 License
 
-Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
+Free and open source under the [Apache License 2.0](LICENSE). Made by [kabirchawla2003](https://github.com/kabirchawla2003).
 
-Copyright 2026 [kabirchawla2003](https://github.com/kabirchawla2003). If you redistribute this mod, keep the attribution notices in [NOTICE](NOTICE) in your documentation or credits.
+If you repost or repackage the mod, please keep the [NOTICE](NOTICE) file with it.
 
-Enhanced Beacons is not affiliated with Mojang, Microsoft, or the Allthemodium authors.
+Not affiliated with Mojang, Microsoft, or the Allthemodium team.
