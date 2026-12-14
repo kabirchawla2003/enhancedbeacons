@@ -114,3 +114,11 @@ Free and open source under the [Apache License 2.0](LICENSE). Made by [kabirchaw
 Feel free to change it and use it as you like! 🎉 Just please mention the original repo: [github.com/kabirchawla2003/enhancedbeacons](https://github.com/kabirchawla2003/enhancedbeacons). If you repost or repackage the mod, please keep the [NOTICE](NOTICE) file with it.
 
 Not affiliated with Mojang, Microsoft, or the Allthemodium team.
+
+## ☕ Support the author
+
+Enhanced Beacons is free to download and use, and it always will be. If you'd like to say thanks, you can leave an optional one-time tip on Patreon. It goes straight to the author and is completely optional.
+
+👉 [Tip on Patreon](https://www.patreon.com/Anonymous03/posts/tip-3-thanks-for-178247777)
+
+Appreciate it, big thanks! 🙌
