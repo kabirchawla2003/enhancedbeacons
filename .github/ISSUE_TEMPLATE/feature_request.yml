@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an improvement to Enhanced Beacons
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: Describe the feature and how you would use it in game.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add screenshots or examples if helpful.
