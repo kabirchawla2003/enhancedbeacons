@@ -4,15 +4,21 @@
 
 **Regular beacons went to the gym. Now they're buff. 💪**
 
-Three crafted beacon tiers for All the Mods 10, each with its own GUI, beam, and bonus perks.
+Three crafted beacon tiers for All the Mods 10 (ATM10), with custom beams, effect controls and cumulative perks.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62B47A)
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.235-F16436)
 ![License](https://img.shields.io/badge/License-Apache%202.0-blue)
 
+[**Download on CurseForge**](https://www.curseforge.com/minecraft/mc-mods/enhanced-beacons-atm-10) · [Latest GitHub release](https://github.com/kabirchawla2003/enhancedbeacons/releases/latest) · [Report a bug](https://github.com/kabirchawla2003/enhancedbeacons/issues)
+
 ![Enhanced beacon tiers](docs/screenshots/tiers.png)
 
 </div>
+
+**Minecraft 1.21.1 · NeoForge · ATM10 8.x**
+
+[Installation](#-get-it) · [Beacon tiers](#-build-your-beacon) · [Player guide and recipes](docs/PLAYER_GUIDE.md) · [Configuration](#️-configuration)
 
 ## ✨ What's inside
 
@@ -28,9 +34,11 @@ Three crafted beacon tiers for All the Mods 10, each with its own GUI, beam, and
 
 ## 📦 Get it
 
-1. Install NeoForge 21.1.235 for Minecraft 1.21.1, or just use **All the Mods 10 8.x**.
-2. Grab `enhancedbeacons-<version>.jar` from the Releases page.
-3. Drop it in your `mods` folder and go shine. ✨
+1. Open your **All the Mods 10 8.x** instance (Minecraft 1.21.1, NeoForge).
+2. Download Enhanced Beacons from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/enhanced-beacons-atm-10) or grab the JAR from [GitHub Releases](https://github.com/kabirchawla2003/enhancedbeacons/releases/latest).
+3. Place the JAR in the instance's `mods` folder and launch the game. For multiplayer, install it on both the server and clients.
+
+See the [player guide](docs/PLAYER_GUIDE.md) for recipes and setup.
 
 ## 🏗️ Build your beacon
 
@@ -98,7 +106,7 @@ Config changes need a restart. Upgrading from an older version? Delete the old c
 Requires JDK 21.
 
 ```
-gradlew build
+./gradlew build
 ```
 
 The jar lands in `build/libs/`.
@@ -115,7 +123,11 @@ Feel free to change it and use it as you like! 🎉 Just please mention the orig
 
 Not affiliated with Mojang, Microsoft, or the Allthemodium team.
 
-## ☕ Support the author
+## ⭐ Support the project
+
+If you enjoy the mod, consider starring this repository. You can also [report issues or suggest features](https://github.com/kabirchawla2003/enhancedbeacons/issues).
+
+### ☕ Support the author
 
 Enhanced Beacons is free to download and use, and it always will be. If you'd like to say thanks, you can leave an optional one-time tip on Patreon. It goes straight to the author and is completely optional.
 
