@@ -55,7 +55,8 @@ public final class BeaconBonuses {
     private static final float XP_BOOST_PER_LEVEL = 0.3F;
     private static final int BOOST_WINDOW = 40;
     private static final int BREEDING_COOLDOWN_CUT = 100;
-    private static final int HUNGER_FLOOR = 18;
+    private static final int HUNGER_CAP = 18;
+    private static final float MAX_SATURATION = 20.0F;
     private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
     private static final Map<UUID, Map<TierBonus, Boost>> BOOSTS = new HashMap<>();
     private static final Map<ResourceKey<Level>, Set<BlockPos>> TIER_FOUR_BEACONS = new HashMap<>();
@@ -177,8 +178,9 @@ public final class BeaconBonuses {
     public static void lockHunger(Player player) {
         FoodData food = player.getFoodData();
         food.setExhaustion(0.0F);
-        if (food.getFoodLevel() < HUNGER_FLOOR) {
-            food.setFoodLevel(HUNGER_FLOOR);
+        food.setSaturation(MAX_SATURATION);
+        if (food.getFoodLevel() > HUNGER_CAP) {
+            food.setFoodLevel(HUNGER_CAP);
         }
     }
 
