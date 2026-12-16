@@ -1,11 +1,13 @@
 package com.example.enhancedbeacons.block;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import javax.annotation.Nullable;
 
+import com.example.enhancedbeacons.EnhancedBeaconsAdvancements;
 import com.example.enhancedbeacons.EnhancedBeaconsConfig;
 import com.example.enhancedbeacons.EnhancedBeaconsRegistries;
 import com.example.enhancedbeacons.bonus.BeaconBonuses;
@@ -34,8 +36,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -45,6 +47,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     public static final int LEVEL_BUDGET = 4;
     private static final int CHECK_INTERVAL = 80;
     private static final int BASE_RANGE = FULL_LAYERS * 10 + 10;
+    public static final int GUI_EFFECT_LIMIT = 6;
 
     private int levels;
     @Nullable
@@ -74,7 +77,11 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
             beacon.applyTierBonuses(level, pos);
         }
         if (beacon.isActive() && level instanceof ServerLevel serverLevel) {
-            BeaconBonuses.growPlants(serverLevel, pos, beacon.getRange(), beacon.passiveAmplifier());
+            boolean growth = isBonusEnabled(TierBonus.GROWTH);
+            boolean saplings = isBonusEnabled(TierBonus.SAPLING_GROWTH);
+            if (growth || saplings) {
+                BeaconBonuses.growPlants(serverLevel, pos, beacon.getRange(), beacon.passiveAmplifier(), growth, saplings);
+            }
         }
     }
 
@@ -111,7 +118,20 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
             if (secondary != null) {
                 player.addEffect(new MobEffectInstance(secondary, duration, amplifier(secondaryLevel), true, true));
             }
-            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, duration, 0, true, false, false));
+            if (EnhancedBeaconsConfig.isBonusEnabled(TierBonus.NIGHT_VISION)) {
+                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, duration, 0, true, false, false));
+            }
+            if (player instanceof ServerPlayer serverPlayer) {
+                grantAchievements(serverPlayer);
+            }
+        }
+    }
+
+    private void grantAchievements(ServerPlayer player) {
+        int tier = getTier();
+        EnhancedBeaconsAdvancements.award(player, EnhancedBeaconsAdvancements.ROOT);
+        for (int unlocked = 1; unlocked <= tier; unlocked++) {
+            EnhancedBeaconsAdvancements.award(player, EnhancedBeaconsAdvancements.activation(unlocked));
         }
     }
 
@@ -127,13 +147,17 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         boolean twentyTicks = gameTime % 20L == 0L;
         for (LivingEntity entity : entities) {
             if (tier >= 2 && fortyTicks && entity instanceof Animal animal) {
-                BeaconBonuses.fertilizeAnimal(animal, passiveAmplifier);
-                BeaconBonuses.shortenBreedingCooldown(animal, passiveAmplifier);
+                if (isBonusEnabled(TierBonus.FERTILITY)) {
+                    BeaconBonuses.fertilizeAnimal(animal, passiveAmplifier);
+                }
+                if (isBonusEnabled(TierBonus.BREEDING)) {
+                    BeaconBonuses.shortenBreedingCooldown(animal, passiveAmplifier);
+                }
             }
-            if (tier >= 3 && fortyTicks && entity instanceof TamableAnimal pet) {
+            if (tier >= 3 && fortyTicks && entity instanceof TamableAnimal pet && isBonusEnabled(TierBonus.PET_HEALING)) {
                 BeaconBonuses.healPet(pet, passiveAmplifier);
             }
-            if (tier >= 3 && twentyTicks) {
+            if (tier >= 3 && twentyTicks && isBonusEnabled(TierBonus.HOSTILE_WEAKENING)) {
                 BeaconBonuses.weakenMonster(entity, passiveAmplifier);
             }
             if (entity instanceof Player player) {
@@ -142,25 +166,29 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         }
     }
 
+    private static boolean isBonusEnabled(TierBonus bonus) {
+        return EnhancedBeaconsConfig.isBonusEnabled(bonus);
+    }
+
     private static void applyPlayerBonuses(Player player, int tier, int passiveAmplifier, long gameTime) {
         if (gameTime % 20L == 0L) {
-            if (player.fishing != null) {
+            if (player.fishing != null && isBonusEnabled(TierBonus.AQUACULTURE)) {
                 BeaconBonuses.markBoost(player, TierBonus.AQUACULTURE, passiveAmplifier, gameTime);
             }
-            if (tier >= 3) {
+            if (tier >= 3 && isBonusEnabled(TierBonus.ORE_LUCK)) {
                 BeaconBonuses.markBoost(player, TierBonus.ORE_LUCK, passiveAmplifier, gameTime);
             }
-            if (tier >= 2) {
+            if (tier >= 2 && isBonusEnabled(TierBonus.XP_BOOST)) {
                 BeaconBonuses.markBoost(player, TierBonus.XP_BOOST, passiveAmplifier, gameTime);
             }
-            if (tier >= 2) {
+            if (tier >= 2 && isBonusEnabled(TierBonus.MINING_FATIGUE_RELIEF)) {
                 BeaconBonuses.removeMiningFatigue(player);
             }
         }
-        if (tier >= 2 && gameTime % Math.max(20, 80 >> passiveAmplifier) == 0L) {
+        if (tier >= 2 && isBonusEnabled(TierBonus.REPAIR_AURA) && gameTime % Math.max(20, 80 >> passiveAmplifier) == 0L) {
             BeaconBonuses.repairHotbar(player);
         }
-        if (tier >= 3 && gameTime % Math.max(20, 200 >> passiveAmplifier) == 0L) {
+        if (tier >= 3 && isBonusEnabled(TierBonus.FEEDING) && gameTime % Math.max(20, 200 >> passiveAmplifier) == 0L) {
             BeaconBonuses.feed(player);
         }
     }
@@ -269,14 +297,31 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         return this.secondaryLevel;
     }
 
+    public static List<Holder<MobEffect>> guiEffects() {
+        List<Holder<MobEffect>> effects = new ArrayList<>();
+        for (String id : EnhancedBeaconsConfig.GUI_EFFECTS.get()) {
+            if (effects.size() >= GUI_EFFECT_LIMIT) {
+                break;
+            }
+            ResourceLocation location = ResourceLocation.tryParse(id);
+            if (location == null) {
+                continue;
+            }
+            BuiltInRegistries.MOB_EFFECT.getHolder(location).ifPresent(effect -> {
+                if (!effects.contains(effect)) {
+                    effects.add(effect);
+                }
+            });
+        }
+        return effects;
+    }
+
     public static Set<Holder<MobEffect>> allowedEffects() {
-        Set<Holder<MobEffect>> allowed = new HashSet<>();
-        BeaconBlockEntity.BEACON_EFFECTS.forEach(allowed::addAll);
-        return allowed;
+        return new HashSet<>(guiEffects());
     }
 
     public List<TierBonus> getBonuses() {
-        return TierBonus.forTier(getTier());
+        return TierBonus.forTier(getTier()).stream().filter(EnhancedBeaconsConfig::isBonusEnabled).toList();
     }
 
     private static void storeEffect(CompoundTag tag, String key, @Nullable Holder<MobEffect> effect) {

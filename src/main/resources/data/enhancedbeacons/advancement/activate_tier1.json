@@ -1,0 +1,23 @@
+{
+  "parent": "enhancedbeacons:root",
+  "display": {
+    "icon": {
+      "id": "enhancedbeacons:enhanced_allthemodium_beacon"
+    },
+    "title": {
+      "translate": "advancements.enhancedbeacons.activate_tier1.title"
+    },
+    "description": {
+      "translate": "advancements.enhancedbeacons.activate_tier1.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

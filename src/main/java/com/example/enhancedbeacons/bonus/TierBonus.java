@@ -43,6 +43,14 @@ public enum TierBonus {
         return ResourceLocation.fromNamespaceAndPath(EnhancedBeacons.MODID, "textures/bonus/" + name + ".png");
     }
 
+    public String id() {
+        return this.id;
+    }
+
+    public int minTier() {
+        return this.minTier;
+    }
+
     public Component displayName() {
         return Component.translatable("bonus." + EnhancedBeacons.MODID + "." + this.id);
     }

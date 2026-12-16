@@ -1,5 +1,11 @@
 package com.example.enhancedbeacons;
 
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+import com.example.enhancedbeacons.bonus.TierBonus;
+
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class EnhancedBeaconsConfig {
@@ -35,9 +41,39 @@ public class EnhancedBeaconsConfig {
             .comment("Highest effect amplifier allowed on tier 3.")
             .defineInRange("tier3.maxAmplifier", 3, 0, 3);
 
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> GUI_EFFECTS;
+
+    static {
+        BUILDER.push("effects");
+        GUI_EFFECTS = BUILDER
+                .comment("Mob effects the player can pick as primary or secondary in the beacon GUI, by ID (for example minecraft:speed).",
+                        "Only the first 6 valid entries are used, because the GUI has room for six. Unknown IDs are ignored.")
+                .defineListAllowEmpty("guiEffects",
+                        () -> List.of("minecraft:speed", "minecraft:haste", "minecraft:resistance", "minecraft:jump_boost", "minecraft:strength", "minecraft:regeneration"),
+                        o -> o instanceof String);
+        BUILDER.pop();
+    }
+
+    private static final Map<TierBonus, ModConfigSpec.BooleanValue> BONUS_ENABLED = bonusToggles();
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     private EnhancedBeaconsConfig() {
     }
 
+    private static Map<TierBonus, ModConfigSpec.BooleanValue> bonusToggles() {
+        Map<TierBonus, ModConfigSpec.BooleanValue> toggles = new EnumMap<>(TierBonus.class);
+        BUILDER.push("bonuses");
+        for (TierBonus bonus : TierBonus.values()) {
+            toggles.put(bonus, BUILDER
+                    .comment("Turn the " + bonus.id() + " tier bonus on or off. Tier " + bonus.minTier() + " and up.")
+                    .define(bonus.id(), true));
+        }
+        BUILDER.pop();
+        return toggles;
+    }
+
+    public static boolean isBonusEnabled(TierBonus bonus) {
+        return BONUS_ENABLED.get(bonus).get();
+    }
 }

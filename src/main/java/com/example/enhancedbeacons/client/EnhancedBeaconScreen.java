@@ -24,7 +24,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.BeaconMenu;
-import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -86,10 +85,10 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
     @Override
     protected void init() {
         super.init();
-        List<Holder<MobEffect>> vanilla = BeaconBlockEntity.BEACON_EFFECTS.stream().flatMap(List::stream).toList();
-        for (int i = 0; i < vanilla.size(); i++) {
-            this.addRenderableWidget(new EffectButton(this.leftPos + 8 + i * SPACING, this.topPos + PRIMARY_ROW, vanilla.get(i), Kind.PRIMARY));
-            this.addRenderableWidget(new EffectButton(this.leftPos + 8 + i * SPACING, this.topPos + SECONDARY_ROW, vanilla.get(i), Kind.SECONDARY));
+        List<Holder<MobEffect>> effects = EnhancedBeaconBlockEntity.guiEffects();
+        for (int i = 0; i < effects.size(); i++) {
+            this.addRenderableWidget(new EffectButton(this.leftPos + 8 + i * SPACING, this.topPos + PRIMARY_ROW, effects.get(i), Kind.PRIMARY));
+            this.addRenderableWidget(new EffectButton(this.leftPos + 8 + i * SPACING, this.topPos + SECONDARY_ROW, effects.get(i), Kind.SECONDARY));
         }
 
         this.primaryLevelButton = this.addRenderableWidget(Button.builder(Component.empty(), button -> cycleLevel(Kind.PRIMARY))

@@ -27,6 +27,8 @@ Three crafted beacon tiers for All the Mods 10 (ATM10), with custom beams, effec
 - 🎛️ **Its own GUI:** pick a primary and secondary effect (Haste is in there too!) with a 4-level budget.
 - 🎁 **Free perks:** tier bonuses come automatically, stack as you upgrade, and show up as icons with tooltips.
 - 🔦 **Vanilla still friends:** normal beacon effects still work, and vanilla beacons are left alone.
+- ✨ **Glowing beams:** each tier has its own beam color, a gentle pulse, and particles. Tier 3 adds a halo.
+- 🏆 **Achievements:** unlock an advancement for each tier you activate, plus one for maxing out an Unobtainium Beacon.
 
 ![Placed Unobtainium beacon](docs/screenshots/placed.png)
 
@@ -89,6 +91,27 @@ Bonus strength comes from the tier, not the GUI levels. Tier 1 uses level I, tie
 
 </details>
 
+## 🎨 Beam effects
+
+| Beacon | Beam color | Effect |
+|---|---|---|
+| 🟨 Allthemodium | Gold | Slow pulse, sparkling End Rod particles |
+| 🟩 Vibranium | Green | Medium pulse, Happy Villager particles |
+| 🟪 Unobtainium | Purple | Fast pulse, a swirling halo and Portal particles |
+
+Beams only animate while the beacon is active (complete pyramid).
+
+## 🏆 Achievements
+
+| Advancement | How to earn it |
+|---|---|
+| Enhanced Beacons | Activate any enhanced beacon |
+| Allthemodium Awakened | Activate an Allthemodium Beacon |
+| Vibrant Vigil | Activate a Vibranium Beacon |
+| Beyond the Unobtainable | Activate an Unobtainium Beacon |
+
+Higher tiers also count the lower tiers you've already activated.
+
 ## ⚙️ Configuration
 
 `config/enhancedbeacons-common.toml` appears on first launch. You can tweak:
@@ -96,6 +119,9 @@ Bonus strength comes from the tier, not the GUI levels. Tier 1 uses level I, tie
 - Base block IDs for each tier (`tierN.baseBlock`)
 - Range multipliers (`tierN.rangeMultiplier`)
 - Max level per tier (`tierN.maxAmplifier`, 0 = I, 1 = II, 2 = III, 3 = IV)
+
+- GUI effects (`effects.guiEffects`): the mob effects you can pick in the beacon GUI, by ID (for example `minecraft:speed`). Up to six are used.
+- Tier bonuses (`bonuses.<name>`): turn each automatic bonus on or off, for example `bonuses.pet_healing = false`. Every bonus is on by default.
 
 Config changes need a restart. Upgrading from an older version? Delete the old config so the new keys get written.
 

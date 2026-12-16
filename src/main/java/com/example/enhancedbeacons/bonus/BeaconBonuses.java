@@ -53,7 +53,7 @@ public final class BeaconBonuses {
     private BeaconBonuses() {
     }
 
-    public static void growPlants(ServerLevel level, BlockPos center, double range, int amplifier) {
+    public static void growPlants(ServerLevel level, BlockPos center, double range, int amplifier, boolean crops, boolean saplings) {
         int minY = Math.max(level.getMinBuildHeight(), center.getY() - PLANT_VERTICAL);
         int maxY = Math.min(level.getMaxBuildHeight() - 1, center.getY() + PLANT_VERTICAL);
         if (minY > maxY) {
@@ -75,8 +75,12 @@ public final class BeaconBonuses {
                 if (!level.getChunkSource().hasChunk(cx, cz) || !chunkInRange(cx, cz, center, rangeSq)) {
                     continue;
                 }
-                sampleChunk(level, cx, cz, center, rangeSq, minY, maxY, CROP_SAMPLES_PER_CHUNK, ticksPerHit, CROP_TARGET);
-                sampleChunk(level, cx, cz, center, rangeSq, minY, maxY, SAPLING_SAMPLES_PER_CHUNK, ticksPerHit, SAPLING_TARGET);
+                if (crops) {
+                    sampleChunk(level, cx, cz, center, rangeSq, minY, maxY, CROP_SAMPLES_PER_CHUNK, ticksPerHit, CROP_TARGET);
+                }
+                if (saplings) {
+                    sampleChunk(level, cx, cz, center, rangeSq, minY, maxY, SAPLING_SAMPLES_PER_CHUNK, ticksPerHit, SAPLING_TARGET);
+                }
             }
         }
     }

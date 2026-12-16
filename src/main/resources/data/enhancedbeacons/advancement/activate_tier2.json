@@ -1,0 +1,23 @@
+{
+  "parent": "enhancedbeacons:activate_tier1",
+  "display": {
+    "icon": {
+      "id": "enhancedbeacons:enhanced_vibranium_beacon"
+    },
+    "title": {
+      "translate": "advancements.enhancedbeacons.activate_tier2.title"
+    },
+    "description": {
+      "translate": "advancements.enhancedbeacons.activate_tier2.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

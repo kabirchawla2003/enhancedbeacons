@@ -50,11 +50,23 @@ The automatic bonuses appear as icons in the GUI and stack as you upgrade. Hover
 
 ![Beacon GUI](screenshots/gui.png)
 
+## Beams and achievements
+
+Each active beacon has its own beam color and particles: gold for Allthemodium, green for Vibranium, and purple with a halo for Unobtainium. Beams only pulse while the pyramid is complete.
+
+Achievements are in the advancements screen under Enhanced Beacons:
+
+- **Enhanced Beacons:** activate any enhanced beacon.
+- **Allthemodium Awakened:** activate an Allthemodium Beacon.
+- **Vibrant Vigil:** activate a Vibranium Beacon.
+- **Beyond the Unobtainable:** activate an Unobtainium Beacon.
+
 ## If something looks wrong
 
 - **No beam or bonuses:** Check that all four layers use the matching block and that you are outside The Other.
 - **Recipe missing:** Check that the relevant ATM10 dependencies are installed. Vibranium uses AllTheTweaks and Unobtainium uses AllTheCompressed.
 - **Multiplayer mismatch:** Check that the server and clients use the same mod version.
+- **A bonus or effect is missing from the GUI:** Check `config/enhancedbeacons-common.toml`. Each bonus can be turned off under `[bonuses]`, and the GUI effect list is under `[effects]`.
 - **Performance concerns:** Growth effects sample nearby crops and saplings. The highest tier has the largest range. The range multipliers can be adjusted in `config/enhancedbeacons-common.toml` and take effect after restarting.
 
 When reporting a problem, include the Minecraft, NeoForge, ATM10 and Enhanced Beacons versions, plus a relevant log or screenshot if available.

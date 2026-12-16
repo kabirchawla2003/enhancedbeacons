@@ -1,8 +1,8 @@
 {
   "parent": "block/block",
   "textures": {
-    "particle": "enhancedbeacons:block/enhanced_glass_2",
-    "glass": "enhancedbeacons:block/enhanced_glass_2",
+    "particle": "enhancedbeacons:block/enhanced_vibranium_glass",
+    "glass": "enhancedbeacons:block/enhanced_vibranium_glass",
     "obsidian": "block/obsidian",
     "beacon": "block/beacon"
   },
