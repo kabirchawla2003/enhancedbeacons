@@ -41,6 +41,13 @@ public class EnhancedBeaconsConfig {
             .comment("FE per tick that tier 4 can push into the FE items in each player's inventory within range. 32000000 is 16x Powah's nitro transfer rate.")
             .defineInRange("tier4.energyPerTick", 32000000, 0, Integer.MAX_VALUE);
 
+    public static final ModConfigSpec.BooleanValue PET_IMMORTALITY = BUILDER
+            .comment("Tamed animals of players within range of an active ATM Star Beacon take no damage.")
+            .define("tier4.petImmortality", true);
+    public static final ModConfigSpec.BooleanValue PET_VOID_DAMAGE_IGNORED = BUILDER
+            .comment("Void damage is also ignored for those pets. Set to false to let pets fall into the void.")
+            .define("tier4.petVoidDamageIgnored", true);
+
     public static final ModConfigSpec.IntValue TIER1_MAX_AMPLIFIER = BUILDER
             .comment("Highest effect amplifier allowed on tier 1. 0 = level I, 1 = level II, 2 = level III, 3 = level IV.")
             .defineInRange("tier1.maxAmplifier", 1, 0, 3);

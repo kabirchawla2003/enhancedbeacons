@@ -85,6 +85,9 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         if (beacon.isActive() && gameTime % 10L == 0L) {
             beacon.applyTierBonuses(level, pos);
         }
+        if (beacon.getTier() >= 4 && level instanceof ServerLevel && gameTime % CHECK_INTERVAL == 0L) {
+            BeaconBonuses.trackTierFour(level, pos, beacon.isActive());
+        }
         if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel) {
             beacon.chargeInventories(level, pos);
         }
@@ -167,9 +170,6 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
                 if (isBonusEnabled(TierBonus.BREEDING)) {
                     BeaconBonuses.shortenBreedingCooldown(animal, amplifierFor(TierBonus.BREEDING));
                 }
-            }
-            if (tier >= 3 && fortyTicks && entity instanceof TamableAnimal pet && isBonusEnabled(TierBonus.PET_HEALING)) {
-                BeaconBonuses.healPet(pet, amplifierFor(TierBonus.PET_HEALING));
             }
             if (tier >= 3 && twentyTicks && isBonusEnabled(TierBonus.HOSTILE_WEAKENING)) {
                 BeaconBonuses.weakenMonster(entity, amplifierFor(TierBonus.HOSTILE_WEAKENING));

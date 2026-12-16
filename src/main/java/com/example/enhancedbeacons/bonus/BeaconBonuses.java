@@ -1,10 +1,16 @@
 package com.example.enhancedbeacons.bonus;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+
+import com.example.enhancedbeacons.EnhancedBeaconsConfig;
+import com.example.enhancedbeacons.block.EnhancedBeaconBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -21,15 +27,19 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
@@ -46,6 +56,7 @@ public final class BeaconBonuses {
     private static final int BREEDING_COOLDOWN_CUT = 100;
     private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
     private static final Map<UUID, Map<TierBonus, Boost>> BOOSTS = new HashMap<>();
+    private static final Map<ResourceKey<Level>, Set<BlockPos>> TIER_FOUR_BEACONS = new HashMap<>();
 
     private record Boost(int amplifier, long expiresAt, ResourceKey<Level> dimension) {
     }
@@ -125,12 +136,6 @@ public final class BeaconBonuses {
         }
     }
 
-    public static void healPet(TamableAnimal pet, int amplifier) {
-        if (pet.isTame() && pet.getHealth() < pet.getMaxHealth()) {
-            pet.heal(0.5F * (amplifier + 1));
-        }
-    }
-
     public static void weakenMonster(LivingEntity entity, int amplifier) {
         if (entity.getType().getCategory() != MobCategory.MONSTER) {
             return;
@@ -186,6 +191,51 @@ public final class BeaconBonuses {
             return -1;
         }
         return boost.amplifier();
+    }
+
+    public static void onPetDamage(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof TamableAnimal pet) || pet.level().isClientSide()) {
+            return;
+        }
+        if (!EnhancedBeaconsConfig.PET_IMMORTALITY.get() || !(pet.getOwner() instanceof Player owner)) {
+            return;
+        }
+        if (!isWithinActiveTierFour(owner)) {
+            return;
+        }
+        DamageSource source = event.getSource();
+        if (source.is(DamageTypes.FELL_OUT_OF_WORLD) && !EnhancedBeaconsConfig.PET_VOID_DAMAGE_IGNORED.get()) {
+            return;
+        }
+        event.setCanceled(true);
+    }
+
+    public static void trackTierFour(Level level, BlockPos pos, boolean active) {
+        Set<BlockPos> positions = TIER_FOUR_BEACONS.computeIfAbsent(level.dimension(), key -> new HashSet<>());
+        if (active) {
+            positions.add(pos.immutable());
+        } else {
+            positions.remove(pos);
+        }
+    }
+
+    private static boolean isWithinActiveTierFour(Player owner) {
+        Set<BlockPos> positions = TIER_FOUR_BEACONS.get(owner.level().dimension());
+        if (positions == null) {
+            return false;
+        }
+        Iterator<BlockPos> iterator = positions.iterator();
+        while (iterator.hasNext()) {
+            BlockPos pos = iterator.next();
+            if (!(owner.level().getBlockEntity(pos) instanceof EnhancedBeaconBlockEntity beacon) || !beacon.isActive() || beacon.getTier() < 4) {
+                iterator.remove();
+                continue;
+            }
+            if (owner.distanceToSqr(Vec3.atCenterOf(pos)) <= beacon.getRange() * beacon.getRange()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {

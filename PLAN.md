@@ -14,7 +14,7 @@ Crafted, placeable enhanced beacons for ATM10. Each beacon is a separate block w
 | 2 | Vibranium | `allthemodium:vibranium_block` | 3x | III |
 | 3 | Unobtainium | `allthemodium:unobtainium_block` | 5x | IV |
 
-Automatic bonuses are cumulative and run directly. Night Vision and Aquaculture start at tier 1. Repair Aura and Fertility start at tier 2. Feeding and Hostile Weakening start at tier 3. Pet Healing and Ore Luck also start at tier 3. Each bonus can be turned off in `[bonuses]`.
+Automatic bonuses are cumulative and run directly. Night Vision and Aquaculture start at tier 1. Repair Aura and Fertility start at tier 2. Feeding, Hostile Weakening, and Ore Luck start at tier 3. Each bonus can be turned off in `[bonuses]`.
 
 Config changes need a restart. Upgrading users must delete the old config to get new keys.
 
@@ -38,7 +38,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done and built.
 - [x] **1. Block skeleton (placeholder).** Built and tested in game. Block, item, registry, placeholder model and loot table, shapeless recipe (Unobtainium Beacon + ATM Star), base-block, range and amplifier config, and tier switch cases. Tier 4 activates from the single `allthetweaks:atm_star_block` directly below the beacon.
 - [x] **2. Passive strength per bonus.** Each Unobtainium passive gets its own strength, for example Fertility from 1 to 8. Default is 4. Shown in a two-column grid in the tier 4 GUI. Built and tested in game.
 - [x] **3. Energy transfer.** Fills every FE item in the inventory of players in range, at 16x Powah's highest transfer rate (`nitro` = 2,000,000 FE/t, so 32,000,000 FE/t). Config value is editable. Built and tested in game. Fills every FE item in the inventory of players in range, at 16x Powah's highest transfer rate (`nitro` = 2,000,000 FE/t, so 32,000,000 FE/t). Config value is editable.
-- [ ] **4. Pet immortality.** Tamed animals in range take no damage. Void damage is ignored, as agreed.
+- [x] **4. Pet immortality.** Tamed animals of players in range of an active tier 4 beacon take no damage. Void damage is ignored, as agreed. Built and tested in game. Pet Healing was removed at the user's request.
 - [ ] **5. Hunger lock.** Food level does not drop for players in range.
 - [ ] **6. Very fast inventory repair.** Repairs all damaged items in the player's inventory at a high configurable rate per tick. Replaces the one-item-per-80-ticks limit for this tier only.
 - [ ] **7. Drop multiplier.** Extra mob drops and extra ore drops for players in range. Uses the existing ore pattern, with a configurable multiplier.
