@@ -37,6 +37,10 @@ public class EnhancedBeaconsConfig {
             .comment("Range multiplier for tier 4 (ATM Star Beacon), applied to the vanilla range of 4 layers. 15 gives 750 blocks, which is 3x the Unobtainium range.")
             .defineInRange("tier4.rangeMultiplier", 15.0D, 0.1D, 100.0D);
 
+    public static final ModConfigSpec.IntValue TIER4_ENERGY_PER_TICK = BUILDER
+            .comment("FE per tick that tier 4 can push into the FE items in each player's inventory within range. 32000000 is 16x Powah's nitro transfer rate.")
+            .defineInRange("tier4.energyPerTick", 32000000, 0, Integer.MAX_VALUE);
+
     public static final ModConfigSpec.IntValue TIER1_MAX_AMPLIFIER = BUILDER
             .comment("Highest effect amplifier allowed on tier 1. 0 = level I, 1 = level II, 2 = level III, 3 = level IV.")
             .defineInRange("tier1.maxAmplifier", 1, 0, 3);

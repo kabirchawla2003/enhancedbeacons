@@ -36,6 +36,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -81,6 +84,9 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         }
         if (beacon.isActive() && gameTime % 10L == 0L) {
             beacon.applyTierBonuses(level, pos);
+        }
+        if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel) {
+            beacon.chargeInventories(level, pos);
         }
         if (beacon.isActive() && level instanceof ServerLevel serverLevel) {
             boolean growth = isBonusEnabled(TierBonus.GROWTH);
@@ -170,6 +176,22 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
             }
             if (entity instanceof Player player) {
                 applyPlayerBonuses(player, tier, gameTime);
+            }
+        }
+    }
+
+    private void chargeInventories(Level level, BlockPos pos) {
+        AABB area = new AABB(pos).inflate(getRange()).expandTowards(0.0D, level.getHeight(), 0.0D);
+        int budget = EnhancedBeaconsConfig.TIER4_ENERGY_PER_TICK.get();
+        for (Player player : level.getEntitiesOfClass(Player.class, area)) {
+            int remaining = budget;
+            Inventory inventory = player.getInventory();
+            for (int slot = 0; slot < inventory.getContainerSize() && remaining > 0; slot++) {
+                ItemStack stack = inventory.getItem(slot);
+                IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+                if (storage != null) {
+                    remaining -= storage.receiveEnergy(remaining, false);
+                }
             }
         }
     }

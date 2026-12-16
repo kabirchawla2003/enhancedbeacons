@@ -37,7 +37,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done and built.
 
 - [x] **1. Block skeleton (placeholder).** Built and tested in game. Block, item, registry, placeholder model and loot table, shapeless recipe (Unobtainium Beacon + ATM Star), base-block, range and amplifier config, and tier switch cases. Tier 4 activates from the single `allthetweaks:atm_star_block` directly below the beacon.
 - [x] **2. Passive strength per bonus.** Each Unobtainium passive gets its own strength, for example Fertility from 1 to 8. Default is 4. Shown in a two-column grid in the tier 4 GUI. Built and tested in game.
-- [ ] **3. Energy transfer.** Fills every FE item in the inventory of players in range, at 16x Powah's highest transfer rate (`nitro` = 2,000,000 FE/t, so 32,000,000 FE/t). Config value is editable.
+- [x] **3. Energy transfer.** Fills every FE item in the inventory of players in range, at 16x Powah's highest transfer rate (`nitro` = 2,000,000 FE/t, so 32,000,000 FE/t). Config value is editable. Built and tested in game. Fills every FE item in the inventory of players in range, at 16x Powah's highest transfer rate (`nitro` = 2,000,000 FE/t, so 32,000,000 FE/t). Config value is editable.
 - [ ] **4. Pet immortality.** Tamed animals in range take no damage. Void damage is ignored, as agreed.
 - [ ] **5. Hunger lock.** Food level does not drop for players in range.
 - [ ] **6. Very fast inventory repair.** Repairs all damaged items in the player's inventory at a high configurable rate per tick. Replaces the one-item-per-80-ticks limit for this tier only.
