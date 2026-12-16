@@ -49,7 +49,7 @@ public class EnhancedBeaconsConfig {
             .define("tier4.petVoidDamageIgnored", true);
 
     public static final ModConfigSpec.BooleanValue HUNGER_LOCK = BUILDER
-            .comment("Food level no longer drops for players within range of an active ATM Star Beacon.")
+            .comment("Food level no longer drops below 18 for players within range of an active ATM Star Beacon. Players can still eat.")
             .define("tier4.hungerLock", true);
 
     public static final ModConfigSpec.IntValue TIER1_MAX_AMPLIFIER = BUILDER
