@@ -53,7 +53,7 @@ public final class BeaconBonuses {
     private BeaconBonuses() {
     }
 
-    public static void growPlants(ServerLevel level, BlockPos center, double range, int amplifier, boolean crops, boolean saplings) {
+    public static void growPlants(ServerLevel level, BlockPos center, double range, int cropAmplifier, int saplingAmplifier, boolean crops, boolean saplings) {
         int minY = Math.max(level.getMinBuildHeight(), center.getY() - PLANT_VERTICAL);
         int maxY = Math.min(level.getMaxBuildHeight() - 1, center.getY() + PLANT_VERTICAL);
         if (minY > maxY) {
@@ -61,7 +61,6 @@ public final class BeaconBonuses {
         }
         int offset = Math.floorMod(center.asLong(), PLANT_CYCLE);
         int phase = Math.floorMod(level.getGameTime() + offset, PLANT_CYCLE);
-        int ticksPerHit = 2 * (amplifier + 1);
         double rangeSq = range * range;
         int chunkRadius = Mth.ceil(range / 16.0D);
         int centerChunkX = center.getX() >> 4;
@@ -76,10 +75,10 @@ public final class BeaconBonuses {
                     continue;
                 }
                 if (crops) {
-                    sampleChunk(level, cx, cz, center, rangeSq, minY, maxY, CROP_SAMPLES_PER_CHUNK, ticksPerHit, CROP_TARGET);
+                    sampleChunk(level, cx, cz, center, rangeSq, minY, maxY, CROP_SAMPLES_PER_CHUNK, 2 * (cropAmplifier + 1), CROP_TARGET);
                 }
                 if (saplings) {
-                    sampleChunk(level, cx, cz, center, rangeSq, minY, maxY, SAPLING_SAMPLES_PER_CHUNK, ticksPerHit, SAPLING_TARGET);
+                    sampleChunk(level, cx, cz, center, rangeSq, minY, maxY, SAPLING_SAMPLES_PER_CHUNK, 2 * (saplingAmplifier + 1), SAPLING_TARGET);
                 }
             }
         }

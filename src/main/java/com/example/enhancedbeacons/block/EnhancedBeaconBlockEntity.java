@@ -1,8 +1,10 @@
 package com.example.enhancedbeacons.block;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -48,6 +50,9 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     private static final int CHECK_INTERVAL = 80;
     private static final int BASE_RANGE = FULL_LAYERS * 10 + 10;
     public static final int GUI_EFFECT_LIMIT = 6;
+    public static final int MIN_STRENGTH = 1;
+    public static final int MAX_STRENGTH = 8;
+    private static final int DEFAULT_STRENGTH = 4;
 
     private int levels;
     @Nullable
@@ -56,6 +61,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     @Nullable
     private Holder<MobEffect> secondary;
     private int secondaryLevel = 1;
+    private final Map<TierBonus, Integer> strengths = new EnumMap<>(TierBonus.class);
 
     public EnhancedBeaconBlockEntity(BlockPos pos, BlockState state) {
         super(EnhancedBeaconsRegistries.ENHANCED_BEACON_BLOCK_ENTITY.get(), pos, state);
@@ -80,7 +86,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
             boolean growth = isBonusEnabled(TierBonus.GROWTH);
             boolean saplings = isBonusEnabled(TierBonus.SAPLING_GROWTH);
             if (growth || saplings) {
-                BeaconBonuses.growPlants(serverLevel, pos, beacon.getRange(), beacon.passiveAmplifier(), growth, saplings);
+                BeaconBonuses.growPlants(serverLevel, pos, beacon.getRange(), beacon.amplifierFor(TierBonus.GROWTH), beacon.amplifierFor(TierBonus.SAPLING_GROWTH), growth, saplings);
             }
         }
     }
@@ -141,7 +147,6 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     private void applyTierBonuses(Level level, BlockPos pos) {
         long gameTime = level.getGameTime();
         int tier = getTier();
-        int passiveAmplifier = passiveAmplifier();
         double range = getRange();
         AABB area = new AABB(pos).inflate(range).expandTowards(0.0D, level.getHeight(), 0.0D);
 
@@ -151,20 +156,20 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         for (LivingEntity entity : entities) {
             if (tier >= 2 && fortyTicks && entity instanceof Animal animal) {
                 if (isBonusEnabled(TierBonus.FERTILITY)) {
-                    BeaconBonuses.fertilizeAnimal(animal, passiveAmplifier);
+                    BeaconBonuses.fertilizeAnimal(animal, amplifierFor(TierBonus.FERTILITY));
                 }
                 if (isBonusEnabled(TierBonus.BREEDING)) {
-                    BeaconBonuses.shortenBreedingCooldown(animal, passiveAmplifier);
+                    BeaconBonuses.shortenBreedingCooldown(animal, amplifierFor(TierBonus.BREEDING));
                 }
             }
             if (tier >= 3 && fortyTicks && entity instanceof TamableAnimal pet && isBonusEnabled(TierBonus.PET_HEALING)) {
-                BeaconBonuses.healPet(pet, passiveAmplifier);
+                BeaconBonuses.healPet(pet, amplifierFor(TierBonus.PET_HEALING));
             }
             if (tier >= 3 && twentyTicks && isBonusEnabled(TierBonus.HOSTILE_WEAKENING)) {
-                BeaconBonuses.weakenMonster(entity, passiveAmplifier);
+                BeaconBonuses.weakenMonster(entity, amplifierFor(TierBonus.HOSTILE_WEAKENING));
             }
             if (entity instanceof Player player) {
-                applyPlayerBonuses(player, tier, passiveAmplifier, gameTime);
+                applyPlayerBonuses(player, tier, gameTime);
             }
         }
     }
@@ -173,26 +178,32 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         return EnhancedBeaconsConfig.isBonusEnabled(bonus);
     }
 
-    private static void applyPlayerBonuses(Player player, int tier, int passiveAmplifier, long gameTime) {
+    private void applyPlayerBonuses(Player player, int tier, long gameTime) {
         if (gameTime % 20L == 0L) {
             if (player.fishing != null && isBonusEnabled(TierBonus.AQUACULTURE)) {
-                BeaconBonuses.markBoost(player, TierBonus.AQUACULTURE, passiveAmplifier, gameTime);
+                BeaconBonuses.markBoost(player, TierBonus.AQUACULTURE, amplifierFor(TierBonus.AQUACULTURE), gameTime);
             }
             if (tier >= 3 && isBonusEnabled(TierBonus.ORE_LUCK)) {
-                BeaconBonuses.markBoost(player, TierBonus.ORE_LUCK, passiveAmplifier, gameTime);
+                BeaconBonuses.markBoost(player, TierBonus.ORE_LUCK, amplifierFor(TierBonus.ORE_LUCK), gameTime);
             }
             if (tier >= 2 && isBonusEnabled(TierBonus.XP_BOOST)) {
-                BeaconBonuses.markBoost(player, TierBonus.XP_BOOST, passiveAmplifier, gameTime);
+                BeaconBonuses.markBoost(player, TierBonus.XP_BOOST, amplifierFor(TierBonus.XP_BOOST), gameTime);
             }
             if (tier >= 2 && isBonusEnabled(TierBonus.MINING_FATIGUE_RELIEF)) {
                 BeaconBonuses.removeMiningFatigue(player);
             }
         }
-        if (tier >= 2 && isBonusEnabled(TierBonus.REPAIR_AURA) && gameTime % Math.max(20, 80 >> passiveAmplifier) == 0L) {
-            BeaconBonuses.repairHotbar(player);
+        if (tier >= 2 && isBonusEnabled(TierBonus.REPAIR_AURA)) {
+            int repairAmplifier = amplifierFor(TierBonus.REPAIR_AURA);
+            if (gameTime % Math.max(20, 80 >> repairAmplifier) == 0L) {
+                BeaconBonuses.repairHotbar(player);
+            }
         }
-        if (tier >= 3 && isBonusEnabled(TierBonus.FEEDING) && gameTime % Math.max(20, 200 >> passiveAmplifier) == 0L) {
-            BeaconBonuses.feed(player);
+        if (tier >= 3 && isBonusEnabled(TierBonus.FEEDING)) {
+            int feedAmplifier = amplifierFor(TierBonus.FEEDING);
+            if (gameTime % Math.max(20, 200 >> feedAmplifier) == 0L) {
+                BeaconBonuses.feed(player);
+            }
         }
     }
 
@@ -200,18 +211,41 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         return Math.min(Math.max(0, getTier() - 1), maxAmplifier());
     }
 
+    public int amplifierFor(TierBonus bonus) {
+        if (getTier() >= 4 && bonus.hasStrength()) {
+            return strengthOf(bonus) - 1;
+        }
+        return passiveAmplifier();
+    }
+
+    public int strengthOf(TierBonus bonus) {
+        return Mth.clamp(this.strengths.getOrDefault(bonus, DEFAULT_STRENGTH), MIN_STRENGTH, MAX_STRENGTH);
+    }
+
     private static int amplifier(int level) {
         return Math.max(0, level - 1);
     }
 
-    public void updateSettings(@Nullable Holder<MobEffect> primary, int primaryLevel, @Nullable Holder<MobEffect> secondary, int secondaryLevel) {
+    public void updateSettings(@Nullable Holder<MobEffect> primary, int primaryLevel, @Nullable Holder<MobEffect> secondary, int secondaryLevel, Map<TierBonus, Integer> newStrengths) {
         int cap = getMaxLevel();
         this.primary = primary;
         this.secondary = secondary != null && !secondary.equals(primary) ? secondary : null;
         this.primaryLevel = Mth.clamp(primaryLevel, 1, cap);
         this.secondaryLevel = Mth.clamp(secondaryLevel, 1, cap);
         fitBudget();
+        this.strengths.clear();
+        for (TierBonus bonus : TierBonus.withStrength()) {
+            this.strengths.put(bonus, Mth.clamp(newStrengths.getOrDefault(bonus, DEFAULT_STRENGTH), MIN_STRENGTH, MAX_STRENGTH));
+        }
         syncToClient();
+    }
+
+    public Map<TierBonus, Integer> getStrengths() {
+        Map<TierBonus, Integer> copy = new EnumMap<>(TierBonus.class);
+        for (TierBonus bonus : TierBonus.withStrength()) {
+            copy.put(bonus, strengthOf(bonus));
+        }
+        return copy;
     }
 
     private void fitBudget() {
@@ -353,6 +387,12 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         this.primaryLevel = Math.max(1, tag.getInt("primary_level"));
         this.secondary = loadEffect(tag, "secondary_effect");
         this.secondaryLevel = Math.max(1, tag.getInt("secondary_level"));
+        this.strengths.clear();
+        for (TierBonus bonus : TierBonus.withStrength()) {
+            if (tag.contains("strength_" + bonus.id())) {
+                this.strengths.put(bonus, tag.getInt("strength_" + bonus.id()));
+            }
+        }
     }
 
     @Override
@@ -363,6 +403,9 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         tag.putInt("primary_level", this.primaryLevel);
         storeEffect(tag, "secondary_effect", this.secondary);
         tag.putInt("secondary_level", this.secondaryLevel);
+        for (TierBonus bonus : TierBonus.withStrength()) {
+            tag.putInt("strength_" + bonus.id(), strengthOf(bonus));
+        }
     }
 
     @Override

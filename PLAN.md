@@ -1,6 +1,6 @@
 # Enhanced Beacons
 
-Status: **Tiers 1 to 3 implemented and in-game tested. ATM Star Beacon (tier 4) in progress: feature 1 built, awaiting in-game test.**
+Status: **Tiers 1 to 3 implemented and in-game tested. ATM Star Beacon (tier 4) in progress: features 1 and 2 done and in-game tested.**
 
 ## Goal
 
@@ -35,8 +35,8 @@ Config changes need a restart. Upgrading users must delete the old config to get
 
 Status key: `[ ]` not started, `[~]` in progress, `[x]` done and built.
 
-- [x] **1. Block skeleton (placeholder).** Built and copied to mods, not yet tested in game. Block, item, registry, placeholder model and loot table, shapeless recipe (Unobtainium Beacon + ATM Star), base-block, range and amplifier config, and tier switch cases. Tier 4 activates from the single `allthetweaks:atm_star_block` directly below the beacon.
-- [ ] **2. Passive strength per bonus.** Each Unobtainium passive gets its own strength, for example Fertility from 1 to 8. Default matches current behaviour. Shown in the GUI.
+- [x] **1. Block skeleton (placeholder).** Built and tested in game. Block, item, registry, placeholder model and loot table, shapeless recipe (Unobtainium Beacon + ATM Star), base-block, range and amplifier config, and tier switch cases. Tier 4 activates from the single `allthetweaks:atm_star_block` directly below the beacon.
+- [x] **2. Passive strength per bonus.** Each Unobtainium passive gets its own strength, for example Fertility from 1 to 8. Default is 4. Shown in a two-column grid in the tier 4 GUI. Built and tested in game.
 - [ ] **3. Energy transfer.** Fills every FE item in the inventory of players in range, at 16x Powah's highest transfer rate (`nitro` = 2,000,000 FE/t, so 32,000,000 FE/t). Config value is editable.
 - [ ] **4. Pet immortality.** Tamed animals in range take no damage. Void damage is ignored, as agreed.
 - [ ] **5. Hunger lock.** Food level does not drop for players in range.

@@ -1,8 +1,11 @@
 package com.example.enhancedbeacons.network;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Set;
 
 import com.example.enhancedbeacons.block.EnhancedBeaconBlockEntity;
+import com.example.enhancedbeacons.bonus.TierBonus;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
@@ -36,11 +39,17 @@ public final class EnhancedBeaconsNetwork {
                 return;
             }
             Set<Holder<MobEffect>> allowed = EnhancedBeaconBlockEntity.allowedEffects();
+            Map<TierBonus, Integer> strengths = new EnumMap<>(TierBonus.class);
+            TierBonus[] tunable = TierBonus.withStrength().toArray(new TierBonus[0]);
+            for (int i = 0; i < tunable.length && i < payload.strengths().length; i++) {
+                strengths.put(tunable[i], payload.strengths()[i]);
+            }
             beacon.updateSettings(
                     validEffect(payload.primary(), allowed),
                     payload.primaryLevel(),
                     validEffect(payload.secondary(), allowed),
-                    payload.secondaryLevel());
+                    payload.secondaryLevel(),
+                    strengths);
         });
     }
 

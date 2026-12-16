@@ -1,7 +1,9 @@
 package com.example.enhancedbeacons.bonus;
 
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import com.example.enhancedbeacons.EnhancedBeacons;
 
@@ -22,6 +24,9 @@ public enum TierBonus {
     HOSTILE_WEAKENING("hostile_weakening", 3, own("hostile_weakening"), 18),
     ORE_LUCK("ore_luck", 3, vanilla("textures/mob_effect/luck.png"), 18),
     PET_HEALING("pet_healing", 3, vanilla("textures/mob_effect/regeneration.png"), 18);
+
+    private static final Set<TierBonus> STRENGTH_BONUSES = EnumSet.of(GROWTH, SAPLING_GROWTH, AQUACULTURE, REPAIR_AURA, FERTILITY,
+            BREEDING, XP_BOOST, FEEDING, HOSTILE_WEAKENING, ORE_LUCK, PET_HEALING);
 
     private final String id;
     private final int minTier;
@@ -65,5 +70,13 @@ public enum TierBonus {
 
     public static List<TierBonus> forTier(int tier) {
         return Arrays.stream(values()).filter(bonus -> bonus.minTier <= tier).toList();
+    }
+
+    public boolean hasStrength() {
+        return STRENGTH_BONUSES.contains(this);
+    }
+
+    public static List<TierBonus> withStrength() {
+        return Arrays.stream(values()).filter(TierBonus::hasStrength).toList();
     }
 }

@@ -1,6 +1,8 @@
 package com.example.enhancedbeacons.client;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import javax.annotation.Nullable;
@@ -21,6 +23,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.BeaconMenu;
@@ -41,6 +44,13 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
     private static final int PASSIVE_ROW = 160;
     private static final int BONUS_COLUMNS = 8;
     private static final int BONUS_ROW_HEIGHT = 24;
+    private static final int STRENGTH_SECTION_HEIGHT = 112;
+    private static final int STRENGTH_HEADER = 210;
+    private static final int STRENGTH_GRID_TOP = 222;
+    private static final int STRENGTH_ROW_HEIGHT = 16;
+    private static final int STRENGTH_COLUMNS = 2;
+    private static final int STRENGTH_COLUMN_WIDTH = 110;
+    private static final int STRENGTH_NAME_WIDTH = 56;
 
     private enum Kind { PRIMARY, SECONDARY }
 
@@ -51,22 +61,44 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
     private int secondaryLevel;
     private Button primaryLevelButton;
     private Button secondaryLevelButton;
+    private final Map<TierBonus, Integer> strengths = new EnumMap<>(TierBonus.class);
+    private final Map<TierBonus, Button> strengthLabels = new EnumMap<>(TierBonus.class);
 
     public EnhancedBeaconScreen(EnhancedBeaconMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 230;
-        this.imageHeight = 264;
         EnhancedBeaconBlockEntity beacon = beacon();
+        this.imageHeight = 264 + (isTierFour(beacon) ? STRENGTH_SECTION_HEIGHT : 0);
         this.cap = beacon == null ? 1 : beacon.getMaxLevel();
         if (beacon != null) {
             this.primary = beacon.getPrimary();
             this.secondary = beacon.getSecondary();
             this.primaryLevel = clampLevel(beacon.getPrimaryLevel());
             this.secondaryLevel = clampLevel(beacon.getSecondaryLevel());
+            this.strengths.putAll(beacon.getStrengths());
         } else {
             this.primaryLevel = 1;
             this.secondaryLevel = 1;
+            for (TierBonus bonus : TierBonus.withStrength()) {
+                this.strengths.put(bonus, EnhancedBeaconBlockEntity.MIN_STRENGTH);
+            }
         }
+    }
+
+    private static boolean isTierFour(@Nullable EnhancedBeaconBlockEntity beacon) {
+        return beacon != null && beacon.getTier() >= 4;
+    }
+
+    private static int bottomOffset(@Nullable EnhancedBeaconBlockEntity beacon) {
+        return isTierFour(beacon) ? STRENGTH_SECTION_HEIGHT : 0;
+    }
+
+    private static int strengthX(int index) {
+        return 6 + (index % STRENGTH_COLUMNS) * STRENGTH_COLUMN_WIDTH;
+    }
+
+    private static int strengthY(int index) {
+        return STRENGTH_GRID_TOP + (index / STRENGTH_COLUMNS) * STRENGTH_ROW_HEIGHT;
     }
 
     private int clampLevel(int level) {
@@ -109,10 +141,26 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
                     this.topPos + PASSIVE_ROW + row * BONUS_ROW_HEIGHT, bonuses.get(i)));
         }
 
+        if (isTierFour(beacon)) {
+            List<TierBonus> tunable = TierBonus.withStrength();
+            for (int i = 0; i < tunable.size(); i++) {
+                TierBonus bonus = tunable.get(i);
+                int x = this.leftPos + strengthX(i);
+                int y = this.topPos + strengthY(i);
+                this.addRenderableWidget(Button.builder(Component.literal("-"), button -> adjustStrength(bonus, -1))
+                        .pos(x + 60, y).size(12, 14).build());
+                this.strengthLabels.put(bonus, this.addRenderableWidget(Button.builder(Component.literal(String.valueOf(this.strengths.get(bonus))), button -> { })
+                        .pos(x + 74, y).size(20, 14).build()));
+                this.addRenderableWidget(Button.builder(Component.literal("+"), button -> adjustStrength(bonus, 1))
+                        .pos(x + 96, y).size(12, 14).build());
+            }
+        }
+
+        int bottom = bottomOffset(beacon);
         this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.apply"), button -> this.apply())
-                .pos(this.leftPos + 8, this.topPos + 240).size(100, 20).build());
+                .pos(this.leftPos + 8, this.topPos + 240 + bottom).size(100, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.close"), button -> this.onClose())
-                .pos(this.leftPos + 122, this.topPos + 240).size(100, 20).build());
+                .pos(this.leftPos + 122, this.topPos + 240 + bottom).size(100, 20).build());
         refreshLevelButtons();
     }
 
@@ -159,10 +207,20 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
     }
 
     private void apply() {
+        int[] values = new int[TierBonus.withStrength().size()];
+        for (int i = 0; i < values.length; i++) {
+            values[i] = this.strengths.get(TierBonus.withStrength().get(i));
+        }
         PacketDistributor.sendToServer(new SetEnhancedBeaconPayload(this.menu.getPos(),
                 BeaconMenu.encodeEffect(this.primary), this.primaryLevel,
-                BeaconMenu.encodeEffect(this.secondary), this.secondaryLevel));
+                BeaconMenu.encodeEffect(this.secondary), this.secondaryLevel, values));
         this.onClose();
+    }
+
+    private void adjustStrength(TierBonus bonus, int delta) {
+        int next = Mth.clamp(this.strengths.get(bonus) + delta, EnhancedBeaconBlockEntity.MIN_STRENGTH, EnhancedBeaconBlockEntity.MAX_STRENGTH);
+        this.strengths.put(bonus, next);
+        this.strengthLabels.get(bonus).setMessage(Component.literal(String.valueOf(next)));
     }
 
     @Nullable
@@ -202,15 +260,25 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
         guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.primary"), 8, 24, 0xE0E0E0, false);
         guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.secondary"), 8, 84, 0xE0E0E0, false);
         guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.passives"), 8, 148, 0xE0E0E0, false);
-        guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.budget", totalLevels(), BUDGET), 8, 210, 0xFFFFFF, false);
-
         EnhancedBeaconBlockEntity beacon = beacon();
+        int bottom = bottomOffset(beacon);
+        guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.budget", totalLevels(), BUDGET), 8, 210 + bottom, 0xFFFFFF, false);
+
         if (beacon != null) {
             boolean active = beacon.isActive();
             Component status = active
                     ? Component.translatable("gui.enhancedbeacons.status_active", beacon.getLevels(), (int) beacon.getRange())
                     : Component.translatable("gui.enhancedbeacons.status_incomplete", beacon.getLevels(), EnhancedBeaconBlockEntity.FULL_LAYERS);
-            guiGraphics.drawString(this.font, status, 8, 222, active ? 0xA0FFA0 : 0xFF8080, false);
+            guiGraphics.drawString(this.font, status, 8, 222 + bottom, active ? 0xA0FFA0 : 0xFF8080, false);
+        }
+
+        if (isTierFour(beacon)) {
+            guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.strengths"), 8, STRENGTH_HEADER, 0xE0E0E0, false);
+            List<TierBonus> tunable = TierBonus.withStrength();
+            for (int i = 0; i < tunable.size(); i++) {
+                String name = this.font.plainSubstrByWidth(tunable.get(i).displayName().getString(), STRENGTH_NAME_WIDTH);
+                guiGraphics.drawString(this.font, name, strengthX(i), strengthY(i) + 3, 0xE0E0E0, false);
+            }
         }
     }
 

@@ -29,6 +29,7 @@
   "gui.enhancedbeacons.primary": "Primary",
   "gui.enhancedbeacons.secondary": "Secondary",
   "gui.enhancedbeacons.passives": "Tier bonuses",
+  "gui.enhancedbeacons.strengths": "Bonus strength (1-8)",
   "gui.enhancedbeacons.level": "Level %s",
   "gui.enhancedbeacons.status_active": "Active: %s/4 layers, range %s blocks",
   "gui.enhancedbeacons.status_incomplete": "Incomplete: %s/%s layers",
