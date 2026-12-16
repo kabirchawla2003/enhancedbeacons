@@ -172,6 +172,10 @@ public final class BeaconBonuses {
         }
     }
 
+    public static void lockHunger(Player player) {
+        player.getFoodData().setExhaustion(0.0F);
+    }
+
     public static void markBoost(Player player, TierBonus bonus, int amplifier, long gameTime) {
         BOOSTS.computeIfAbsent(player.getUUID(), id -> new HashMap<>())
                 .put(bonus, new Boost(amplifier, gameTime + BOOST_WINDOW, player.level().dimension()));

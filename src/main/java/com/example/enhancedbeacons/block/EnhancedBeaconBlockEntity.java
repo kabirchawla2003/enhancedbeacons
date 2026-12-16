@@ -227,6 +227,9 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
                 BeaconBonuses.feed(player);
             }
         }
+        if (tier >= 4 && EnhancedBeaconsConfig.HUNGER_LOCK.get()) {
+            BeaconBonuses.lockHunger(player);
+        }
     }
 
     private int passiveAmplifier() {

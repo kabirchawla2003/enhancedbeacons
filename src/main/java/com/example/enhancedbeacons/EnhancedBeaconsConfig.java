@@ -48,6 +48,10 @@ public class EnhancedBeaconsConfig {
             .comment("Void damage is also ignored for those pets. Set to false to let pets fall into the void.")
             .define("tier4.petVoidDamageIgnored", true);
 
+    public static final ModConfigSpec.BooleanValue HUNGER_LOCK = BUILDER
+            .comment("Food level no longer drops for players within range of an active ATM Star Beacon.")
+            .define("tier4.hungerLock", true);
+
     public static final ModConfigSpec.IntValue TIER1_MAX_AMPLIFIER = BUILDER
             .comment("Highest effect amplifier allowed on tier 1. 0 = level I, 1 = level II, 2 = level III, 3 = level IV.")
             .defineInRange("tier1.maxAmplifier", 1, 0, 3);
