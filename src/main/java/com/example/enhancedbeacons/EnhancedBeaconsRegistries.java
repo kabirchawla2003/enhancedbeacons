@@ -26,12 +26,14 @@ public final class EnhancedBeaconsRegistries {
     public static final DeferredBlock<EnhancedBeaconBlock> ALLTHEMODIUM_ENHANCED_BEACON = registerBeacon("enhanced_allthemodium_beacon", 1);
     public static final DeferredBlock<EnhancedBeaconBlock> VIBRANIUM_ENHANCED_BEACON = registerBeacon("enhanced_vibranium_beacon", 2);
     public static final DeferredBlock<EnhancedBeaconBlock> UNOBTAINIUM_ENHANCED_BEACON = registerBeacon("enhanced_unobtainium_beacon", 3);
+    public static final DeferredBlock<EnhancedBeaconBlock> ATM_STAR_ENHANCED_BEACON = registerBeacon("enhanced_atm_star_beacon", 4);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnhancedBeaconBlockEntity>> ENHANCED_BEACON_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("enhanced_beacon",
             () -> BlockEntityType.Builder.of(EnhancedBeaconBlockEntity::new,
                     ALLTHEMODIUM_ENHANCED_BEACON.get(),
                     VIBRANIUM_ENHANCED_BEACON.get(),
-                    UNOBTAINIUM_ENHANCED_BEACON.get()).build(null));
+                    UNOBTAINIUM_ENHANCED_BEACON.get(),
+                    ATM_STAR_ENHANCED_BEACON.get()).build(null));
 
     public static final DeferredHolder<MenuType<?>, MenuType<EnhancedBeaconMenu>> ENHANCED_BEACON_MENU = MENU_TYPES.register("enhanced_beacon",
             () -> IMenuTypeExtension.create((containerId, inventory, data) -> new EnhancedBeaconMenu(containerId, data.readBlockPos(), ContainerLevelAccess.NULL)));

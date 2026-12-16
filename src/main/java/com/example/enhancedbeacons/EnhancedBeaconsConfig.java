@@ -20,6 +20,9 @@ public class EnhancedBeaconsConfig {
     public static final ModConfigSpec.ConfigValue<String> TIER3_BASE = BUILDER
             .comment("Base block for the Unobtainium Beacon (tier 3).")
             .define("tier3.baseBlock", "allthemodium:unobtainium_block", o -> o instanceof String);
+    public static final ModConfigSpec.ConfigValue<String> TIER4_BASE = BUILDER
+            .comment("Block that must sit directly under the ATM Star Beacon (tier 4). Only this single block is needed.")
+            .define("tier4.baseBlock", "allthetweaks:atm_star_block", o -> o instanceof String);
 
     public static final ModConfigSpec.DoubleValue TIER1_RANGE = BUILDER
             .comment("Range multiplier applied to the vanilla range of 4 layers for tier 1.")
@@ -30,6 +33,9 @@ public class EnhancedBeaconsConfig {
     public static final ModConfigSpec.DoubleValue TIER3_RANGE = BUILDER
             .comment("Range multiplier for tier 3. Crop and sapling growth cost grows with the square of this value; lower it on busy servers.")
             .defineInRange("tier3.rangeMultiplier", 5.0D, 0.1D, 100.0D);
+    public static final ModConfigSpec.DoubleValue TIER4_RANGE = BUILDER
+            .comment("Range multiplier for tier 4 (ATM Star Beacon), applied to the vanilla range of 4 layers. 15 gives 750 blocks, which is 3x the Unobtainium range.")
+            .defineInRange("tier4.rangeMultiplier", 15.0D, 0.1D, 100.0D);
 
     public static final ModConfigSpec.IntValue TIER1_MAX_AMPLIFIER = BUILDER
             .comment("Highest effect amplifier allowed on tier 1. 0 = level I, 1 = level II, 2 = level III, 3 = level IV.")
@@ -40,6 +46,9 @@ public class EnhancedBeaconsConfig {
     public static final ModConfigSpec.IntValue TIER3_MAX_AMPLIFIER = BUILDER
             .comment("Highest effect amplifier allowed on tier 3.")
             .defineInRange("tier3.maxAmplifier", 3, 0, 3);
+    public static final ModConfigSpec.IntValue TIER4_MAX_AMPLIFIER = BUILDER
+            .comment("Highest effect amplifier allowed on tier 4.")
+            .defineInRange("tier4.maxAmplifier", 3, 0, 3);
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> GUI_EFFECTS;
 

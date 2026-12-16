@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "allthemodium"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "allthetweaks"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "enhancedbeacons:enhanced_unobtainium_beacon"
+    },
+    {
+      "item": "allthemodium:atm_star"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "enhancedbeacons:enhanced_atm_star_beacon"
+  }
+}

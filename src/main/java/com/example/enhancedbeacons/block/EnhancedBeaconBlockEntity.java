@@ -64,7 +64,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     public static void tick(Level level, BlockPos pos, BlockState state, EnhancedBeaconBlockEntity beacon) {
         long gameTime = level.getGameTime();
         if (gameTime % CHECK_INTERVAL == 0L) {
-            int layers = countLayers(level, pos, beacon.getBaseBlock());
+            int layers = countLayers(level, pos, beacon.getBaseBlock(), beacon.getTier());
             if (layers != beacon.levels) {
                 beacon.levels = layers;
                 beacon.syncToClient();
@@ -85,9 +85,12 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         }
     }
 
-    private static int countLayers(Level level, BlockPos pos, @Nullable Block base) {
+    private static int countLayers(Level level, BlockPos pos, @Nullable Block base, int tier) {
         if (base == null) {
             return 0;
+        }
+        if (tier == 4) {
+            return level.getBlockState(pos.below()).is(base) ? FULL_LAYERS : 0;
         }
         int layers = 0;
         for (int layer = 1; layer <= FULL_LAYERS; layer++) {
@@ -244,6 +247,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         String id = switch (getTier()) {
             case 2 -> EnhancedBeaconsConfig.TIER2_BASE.get();
             case 3 -> EnhancedBeaconsConfig.TIER3_BASE.get();
+            case 4 -> EnhancedBeaconsConfig.TIER4_BASE.get();
             default -> EnhancedBeaconsConfig.TIER1_BASE.get();
         };
         ResourceLocation location = ResourceLocation.tryParse(id);
@@ -266,6 +270,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         return switch (getTier()) {
             case 2 -> EnhancedBeaconsConfig.TIER2_MAX_AMPLIFIER.get();
             case 3 -> EnhancedBeaconsConfig.TIER3_MAX_AMPLIFIER.get();
+            case 4 -> EnhancedBeaconsConfig.TIER4_MAX_AMPLIFIER.get();
             default -> EnhancedBeaconsConfig.TIER1_MAX_AMPLIFIER.get();
         };
     }
@@ -274,6 +279,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         double multiplier = switch (getTier()) {
             case 2 -> EnhancedBeaconsConfig.TIER2_RANGE.get();
             case 3 -> EnhancedBeaconsConfig.TIER3_RANGE.get();
+            case 4 -> EnhancedBeaconsConfig.TIER4_RANGE.get();
             default -> EnhancedBeaconsConfig.TIER1_RANGE.get();
         };
         return BASE_RANGE * multiplier;
