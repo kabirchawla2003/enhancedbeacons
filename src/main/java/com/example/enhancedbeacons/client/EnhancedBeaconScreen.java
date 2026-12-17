@@ -284,7 +284,7 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
             guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.primary"), 8, 24, 0xE0E0E0, false);
             guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.secondary"), 8, 84, 0xE0E0E0, false);
         }
-        guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.passives"), 8, 148, 0xE0E0E0, false);
+        guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.passives"), 8, 148 - pickerShift(beacon), 0xE0E0E0, false);
         int bottom = bottomOffset(beacon);
         if (!isTierFour(beacon)) {
             guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.budget", totalLevels(), BUDGET), 8, 210 + bottom, 0xFFFFFF, false);
