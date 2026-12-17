@@ -46,7 +46,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done and built.
 - [x] **9. Zero-XP anvils and enchanting.** Removed. Apothic Enchanting charges anvil XP through its own mixin, which NeoForge's cost event cannot reach, and enchanting XP could not be stopped from this mod either.
 - [x] **10. Radiation removal.** Clears Mekanism radiation sources within range every 5 ticks, through `RadiationManager.removeRadiationSource`. Toggle: `tier4.radiationRemoval`. Only runs when Mekanism is loaded. Tested in game.
 - [x] **11. Five chosen effects up to level 8.** Picked in the GUI from a searchable list of every registered mob effect. Level 1 to 8 per effect. Instant effects are skipped. A blacklist in config hides harmful effects. Tier 4 GUI layout and picker layout fixed and tested in game.
-- [ ] **12. Fast ticking (3x) for whitelisted machines and bees.** Extra ticks for whitelisted block entity and entity types. Off by default for unlisted mods. The riskiest feature, so it's last.
+- [~] **12. Fast ticking (3x) for whitelisted machines and bees.** Built, waiting for in-game test. Block entities in range whose mod is in `tier4.fastTickWhitelist` get two extra ticks per game tick. Default whitelist: `mekanism`, `powah`, `productivebees`, `modularbees`. Toggle: `tier4.fastTick`. Unlisted mods are untouched. Bees in ModularBees are entities, not block entities, so they are not covered yet.
 - [ ] **13. Docs and achievement.** Lang strings, README, player guide, and an advancement for the new tier.
 
 ### Config (planned keys)

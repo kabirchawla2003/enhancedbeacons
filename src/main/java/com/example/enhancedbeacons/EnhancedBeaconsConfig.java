@@ -60,6 +60,11 @@ public class EnhancedBeaconsConfig {
             .comment("Durability repaired per tick across all damaged items in each player's inventory within range of an active ATM Star Beacon. Replaces the hotbar Repair Aura for tier 4. Set to 0 to turn it off.")
             .defineInRange("tier4.repairPerTick", 20, 0, 100000);
 
+    public static final ModConfigSpec.BooleanValue FAST_TICK = BUILDER
+            .comment("Whitelisted machines and bees within range of an active ATM Star Beacon tick 3x as fast. Set to false to turn it off.")
+            .define("tier4.fastTick", true);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> FAST_TICK_WHITELIST;
+
     public static final ModConfigSpec.BooleanValue PET_IMMORTALITY = BUILDER
             .comment("Tamed animals of players within range of an active ATM Star Beacon take no damage.")
             .define("tier4.petImmortality", true);
@@ -104,6 +109,13 @@ public class EnhancedBeaconsConfig {
         HIDE_HARMFUL_EFFECTS = BUILDER
                 .comment("Hide every harmful mob effect, from any mod, from the tier 4 effect picker. Set to false to offer them.")
                 .define("hideHarmfulEffects", true);
+        BUILDER.pop();
+        BUILDER.push("tier4");
+        FAST_TICK_WHITELIST = BUILDER
+                .comment("Mod IDs (for example mekanism) or full block entity IDs (for example powah:energy_cell_nitro) whose machines and bees tick 3x as fast within range of an active ATM Star Beacon. Anything not listed is left alone.")
+                .defineListAllowEmpty("fastTickWhitelist",
+                        () -> List.of("mekanism", "powah", "productivebees", "modularbees"),
+                        o -> o instanceof String);
         BUILDER.pop();
     }
 

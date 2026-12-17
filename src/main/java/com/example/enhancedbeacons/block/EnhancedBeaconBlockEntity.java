@@ -54,6 +54,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     public static final int FULL_LAYERS = 4;
     public static final int LEVEL_BUDGET = 4;
     private static final int CHECK_INTERVAL = 80;
+    private static final int FAST_TICK_SCAN_INTERVAL = 20;
     private static final int BASE_RANGE = FULL_LAYERS * 10 + 10;
     public static final int GUI_EFFECT_LIMIT = 6;
     public static final int MIN_STRENGTH = 1;
@@ -61,6 +62,8 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     private static final int DEFAULT_STRENGTH = 4;
 
     private int levels;
+    @Nullable
+    private List<BlockEntity> fastTickTargets;
     @Nullable
     private Holder<MobEffect> primary;
     private int primaryLevel = 1;
@@ -103,6 +106,12 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel) {
             beacon.chargeInventories(level, pos);
             beacon.repairInventories(level, pos);
+        }
+        if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel serverLevel && EnhancedBeaconsConfig.FAST_TICK.get()) {
+            if (gameTime % FAST_TICK_SCAN_INTERVAL == 0L || beacon.fastTickTargets == null) {
+                beacon.fastTickTargets = BeaconBonuses.findFastTickTargets(serverLevel, pos, beacon.getRange());
+            }
+            BeaconBonuses.fastTick(serverLevel, beacon.fastTickTargets);
         }
         if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel serverLevel && gameTime % 5L == 0L && ModList.get().isLoaded("mekanism")) {
             MekanismBonuses.clearRadiation(serverLevel, pos, beacon.getRange());

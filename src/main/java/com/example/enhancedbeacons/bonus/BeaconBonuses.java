@@ -15,9 +15,14 @@ import com.example.enhancedbeacons.EnhancedBeaconsConfig;
 import com.example.enhancedbeacons.block.EnhancedBeaconBlockEntity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -60,6 +65,7 @@ public final class BeaconBonuses {
     private static final int BOOST_WINDOW = 40;
     private static final int BREEDING_COOLDOWN_CUT = 100;
     private static final int HUNGER_CAP = 18;
+    private static final int FAST_TICK_EXTRA_TICKS = 2;
     private static final float MAX_SATURATION = 20.0F;
     private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
     private static final Map<UUID, Map<TierBonus, Boost>> BOOSTS = new HashMap<>();
@@ -328,6 +334,64 @@ public final class BeaconBonuses {
             }
         }
         drops.addAll(extras);
+    }
+
+    public static List<BlockEntity> findFastTickTargets(ServerLevel level, BlockPos center, double range) {
+        List<BlockEntity> targets = new ArrayList<>();
+        double rangeSq = range * range;
+        int chunkRadius = Mth.ceil(range / 16.0D);
+        int centerChunkX = center.getX() >> 4;
+        int centerChunkZ = center.getZ() >> 4;
+        for (int cx = centerChunkX - chunkRadius; cx <= centerChunkX + chunkRadius; cx++) {
+            for (int cz = centerChunkZ - chunkRadius; cz <= centerChunkZ + chunkRadius; cz++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null || !chunkInRange(cx, cz, center, rangeSq)) {
+                    continue;
+                }
+                for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+                    if (blockEntity.isRemoved() || blockEntity instanceof EnhancedBeaconBlockEntity || center.distSqr(blockEntity.getBlockPos()) > rangeSq) {
+                        continue;
+                    }
+                    if (isFastTickWhitelisted(blockEntity)) {
+                        targets.add(blockEntity);
+                    }
+                }
+            }
+        }
+        return targets;
+    }
+
+    private static boolean isFastTickWhitelisted(BlockEntity blockEntity) {
+        ResourceLocation id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType());
+        if (id == null) {
+            return false;
+        }
+        for (String entry : EnhancedBeaconsConfig.FAST_TICK_WHITELIST.get()) {
+            if (entry.equals(id.toString()) || entry.equals(id.getNamespace())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void fastTick(ServerLevel level, List<BlockEntity> targets) {
+        for (BlockEntity blockEntity : targets) {
+            if (blockEntity.isRemoved()) {
+                continue;
+            }
+            for (int extra = 0; extra < FAST_TICK_EXTRA_TICKS; extra++) {
+                tickExtra(level, blockEntity);
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends BlockEntity> void tickExtra(ServerLevel level, T blockEntity) {
+        BlockState state = blockEntity.getBlockState();
+        BlockEntityTicker<T> ticker = state.getTicker(level, (BlockEntityType<T>) blockEntity.getType());
+        if (ticker != null) {
+            ticker.tick(level, blockEntity.getBlockPos(), state, blockEntity);
+        }
     }
 
     public static void onExperienceDrop(LivingExperienceDropEvent event) {
