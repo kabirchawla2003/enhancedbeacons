@@ -42,6 +42,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -328,6 +329,18 @@ public final class BeaconBonuses {
             }
         }
         drops.addAll(extras);
+    }
+
+    public static void onAnvilUpdate(AnvilUpdateEvent event) {
+        if (!(event.getPlayer() instanceof Player player) || player.level().isClientSide()) {
+            return;
+        }
+        if (!EnhancedBeaconsConfig.ZERO_XP_ANVILS.get() || event.getOutput().isEmpty() || event.getCost() <= 0) {
+            return;
+        }
+        if (isWithinActiveTierFour(player)) {
+            event.setCost(0);
+        }
     }
 
     public static void onExperienceDrop(LivingExperienceDropEvent event) {
