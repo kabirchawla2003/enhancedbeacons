@@ -1,5 +1,7 @@
 package com.example.enhancedbeacons.bonus;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -40,6 +42,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -288,6 +291,9 @@ public final class BeaconBonuses {
         if (!event.getState().is(ORES)) {
             return;
         }
+        if (isWithinActiveTierFour(breaker)) {
+            addExtraDrops(event.getDrops(), breaker);
+        }
         int amplifier = boostAmplifier(breaker, TierBonus.ORE_LUCK, breaker.level().getGameTime());
         List<ItemEntity> drops = event.getDrops();
         if (amplifier < 0 || drops.isEmpty() || breaker.getRandom().nextFloat() >= 0.1F * (amplifier + 1)) {
@@ -295,6 +301,33 @@ public final class BeaconBonuses {
         }
         ItemEntity first = drops.get(0);
         drops.add(new ItemEntity(breaker.level(), first.getX(), first.getY(), first.getZ(), first.getItem().copy()));
+    }
+
+    public static void onMobDrops(LivingDropsEvent event) {
+        if (!(event.getSource().getEntity() instanceof Player killer) || killer.level().isClientSide()) {
+            return;
+        }
+        if (event.getEntity() instanceof Player || !isWithinActiveTierFour(killer)) {
+            return;
+        }
+        addExtraDrops(event.getDrops(), killer);
+    }
+
+    private static void addExtraDrops(Collection<ItemEntity> drops, Player player) {
+        float multiplier = (float) EnhancedBeaconsConfig.TIER4_DROP_MULTIPLIER.get().doubleValue();
+        if (multiplier <= 1.0F || drops.isEmpty()) {
+            return;
+        }
+        int whole = (int) multiplier - 1;
+        float fraction = multiplier - 1 - whole;
+        List<ItemEntity> extras = new ArrayList<>();
+        for (ItemEntity drop : drops) {
+            int copies = whole + (player.getRandom().nextFloat() < fraction ? 1 : 0);
+            for (int i = 0; i < copies; i++) {
+                extras.add(new ItemEntity(drop.level(), drop.getX(), drop.getY(), drop.getZ(), drop.getItem().copy()));
+            }
+        }
+        drops.addAll(extras);
     }
 
     public static void onExperienceDrop(LivingExperienceDropEvent event) {

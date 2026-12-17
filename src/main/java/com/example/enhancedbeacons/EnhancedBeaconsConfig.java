@@ -41,6 +41,10 @@ public class EnhancedBeaconsConfig {
             .comment("FE per tick that tier 4 can push into the FE items in each player's inventory within range. 32000000 is 16x Powah's nitro transfer rate.")
             .defineInRange("tier4.energyPerTick", 32000000, 0, Integer.MAX_VALUE);
 
+    public static final ModConfigSpec.DoubleValue TIER4_DROP_MULTIPLIER = BUILDER
+            .comment("Drop multiplier for players in range of an active ATM Star Beacon. Applies to ore drops they mine and mob drops from mobs they kill. 2.0 doubles the drops, 1.5 adds an extra copy half the time.")
+            .defineInRange("tier4.dropMultiplier", 2.0D, 1.0D, 10.0D);
+
     public static final ModConfigSpec.IntValue TIER4_REPAIR_PER_TICK = BUILDER
             .comment("Durability repaired per tick across all damaged items in each player's inventory within range of an active ATM Star Beacon. Replaces the hotbar Repair Aura for tier 4. Set to 0 to turn it off.")
             .defineInRange("tier4.repairPerTick", 20, 0, 100000);

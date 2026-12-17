@@ -26,6 +26,7 @@ public class EnhancedBeacons {
         NeoForge.EVENT_BUS.addListener(BeaconBonuses::onItemFished);
         NeoForge.EVENT_BUS.addListener(BeaconBonuses::onBlockDrops);
         NeoForge.EVENT_BUS.addListener(BeaconBonuses::onExperienceDrop);
+        NeoForge.EVENT_BUS.addListener(BeaconBonuses::onMobDrops);
         NeoForge.EVENT_BUS.addListener(BeaconBonuses::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(BeaconBonuses::onPetDamage);
         modContainer.registerConfig(ModConfig.Type.COMMON, EnhancedBeaconsConfig.SPEC);
