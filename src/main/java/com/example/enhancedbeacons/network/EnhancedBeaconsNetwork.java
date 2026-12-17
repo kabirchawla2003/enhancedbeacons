@@ -23,6 +23,29 @@ public final class EnhancedBeaconsNetwork {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToServer(SetEnhancedBeaconPayload.TYPE, SetEnhancedBeaconPayload.STREAM_CODEC, EnhancedBeaconsNetwork::handle);
+        event.registrar("1").playToServer(SetChosenEffectsPayload.TYPE, SetChosenEffectsPayload.STREAM_CODEC, EnhancedBeaconsNetwork::handleChosen);
+    }
+
+    private static void handleChosen(SetChosenEffectsPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            BlockPos pos = payload.pos();
+            if (!(player.level().getBlockEntity(pos) instanceof EnhancedBeaconBlockEntity beacon) || beacon.getTier() < 4) {
+                return;
+            }
+            if (player.distanceToSqr(Vec3.atCenterOf(pos)) > 64.0D) {
+                return;
+            }
+            Set<Holder<MobEffect>> allowed = EnhancedBeaconBlockEntity.allowedChosen();
+            @SuppressWarnings("unchecked")
+            Holder<MobEffect>[] effects = (Holder<MobEffect>[]) new Holder[payload.effects().length];
+            for (int i = 0; i < effects.length; i++) {
+                effects[i] = validEffect(payload.effects()[i], allowed);
+            }
+            beacon.updateChosenEffects(effects, payload.levels());
+        });
     }
 
     private static void handle(SetEnhancedBeaconPayload payload, IPayloadContext context) {

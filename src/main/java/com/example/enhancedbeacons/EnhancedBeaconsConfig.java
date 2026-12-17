@@ -85,6 +85,8 @@ public class EnhancedBeaconsConfig {
             .defineInRange("tier4.maxAmplifier", 3, 0, 3);
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> GUI_EFFECTS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> CHOSEN_BLACKLIST;
+    public static final ModConfigSpec.BooleanValue HIDE_HARMFUL_EFFECTS;
 
     static {
         BUILDER.push("effects");
@@ -94,6 +96,14 @@ public class EnhancedBeaconsConfig {
                 .defineListAllowEmpty("guiEffects",
                         () -> List.of("minecraft:speed", "minecraft:haste", "minecraft:resistance", "minecraft:jump_boost", "minecraft:strength", "minecraft:regeneration"),
                         o -> o instanceof String);
+        CHOSEN_BLACKLIST = BUILDER
+                .comment("Mob effect IDs that the tier 4 effect picker never offers, for example a modded harmful effect (for example examplemod:bleeding).")
+                .defineListAllowEmpty("chosenBlacklist",
+                        () -> List.of(),
+                        o -> o instanceof String);
+        HIDE_HARMFUL_EFFECTS = BUILDER
+                .comment("Hide every harmful mob effect, from any mod, from the tier 4 effect picker. Set to false to offer them.")
+                .define("hideHarmfulEffects", true);
         BUILDER.pop();
     }
 

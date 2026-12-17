@@ -45,7 +45,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done and built.
 - [~] **8. Relics and Artifacts 2x leveling.** Relics done and tested in game: equipped Curios relics get 2x XP for players in range (`tier4.relicLeveling`, `tier4.relicLevelingMultiplier`). Artifacts still open: no leveling code was found in the installed Artifacts jars, so the items it should cover are unconfirmed. Doubles XP gained by Relics and Artifacts items for players in range. Needs the setter or cancel-and-regrant check first. Artifacts has no leveling code in my first scan, so I'll confirm which mod's items it applies to.
 - [x] **9. Zero-XP anvils and enchanting.** Removed. Apothic Enchanting charges anvil XP through its own mixin, which NeoForge's cost event cannot reach, and enchanting XP could not be stopped from this mod either.
 - [x] **10. Radiation removal.** Clears Mekanism radiation sources within range every 5 ticks, through `RadiationManager.removeRadiationSource`. Toggle: `tier4.radiationRemoval`. Only runs when Mekanism is loaded. Tested in game.
-- [ ] **11. Five chosen effects up to level 5.** Picked in the GUI from a searchable list of every registered mob effect. Level 1 to 5 per effect. Instant effects are skipped. A blacklist in config hides harmful effects. Lists are built when the screen opens. No caching is needed.
+- [~] **11. Five chosen effects up to level 5.** Picked in the GUI from a searchable list of every registered mob effect. Level 1 to 5 per effect. Instant effects are skipped. A blacklist in config hides harmful effects. Lists are built when the screen opens. No caching is needed.
 - [ ] **12. Fast ticking (3x) for whitelisted machines and bees.** Extra ticks for whitelisted block entity and entity types. Off by default for unlisted mods. The riskiest feature, so it's last.
 - [ ] **13. Docs and achievement.** Lang strings, README, player guide, and an advancement for the new tier.
 
@@ -75,3 +75,6 @@ The tier 4 GUI will add a strength slider per passive bonus (feature 2) and a pi
 ## Build and check
 
 Build with JDK 21 and `gradlew.bat build`. Copy the jar into `mods` after the game is closed. Check the GUI, passive effects, and the new tier in ATM10. Confirm the log has no Enhanced Beacons errors.
+
+
+Feature 11 built: five effect slots on the tier 4 GUI (Effects button opens a searchable picker). Levels 1 to 5 per slot. Config: effects.chosenBlacklist (IDs never offered), effects.hideHarmfulEffects (default true hides every harmful effect). Instant effects are always skipped. Waiting for in-game test.

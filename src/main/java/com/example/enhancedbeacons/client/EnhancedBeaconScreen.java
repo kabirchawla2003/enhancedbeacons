@@ -158,9 +158,13 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
 
         int bottom = bottomOffset(beacon);
         this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.apply"), button -> this.apply())
-                .pos(this.leftPos + 8, this.topPos + 240 + bottom).size(100, 20).build());
+                .pos(this.leftPos + 8, this.topPos + 240 + bottom).size(66, 20).build());
+        if (isTierFour(beacon)) {
+            this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.effects"), button -> openChosenEffects())
+                    .pos(this.leftPos + 80, this.topPos + 240 + bottom).size(74, 20).build());
+        }
         this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.close"), button -> this.onClose())
-                .pos(this.leftPos + 122, this.topPos + 240 + bottom).size(100, 20).build());
+                .pos(this.leftPos + 158, this.topPos + 240 + bottom).size(64, 20).build());
         refreshLevelButtons();
     }
 
@@ -204,6 +208,13 @@ public class EnhancedBeaconScreen extends AbstractContainerScreen<EnhancedBeacon
         if (kind == Kind.PRIMARY) this.primary = null;
         else this.secondary = null;
         refreshLevelButtons();
+    }
+
+    private void openChosenEffects() {
+        EnhancedBeaconBlockEntity beacon = beacon();
+        if (beacon != null) {
+            Minecraft.getInstance().setScreen(new ChosenEffectsScreen(this.menu.getPos(), this, beacon));
+        }
     }
 
     private void apply() {

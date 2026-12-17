@@ -28,6 +28,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -67,6 +68,15 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     private Holder<MobEffect> secondary;
     private int secondaryLevel = 1;
     private final Map<TierBonus, Integer> strengths = new EnumMap<>(TierBonus.class);
+    public static final int CHOSEN_SLOTS = 5;
+    public static final int CHOSEN_MAX_LEVEL = 5;
+    private final Holder<MobEffect>[] chosenEffects = newChosenArray();
+    private final int[] chosenLevels = new int[CHOSEN_SLOTS];
+
+    @SuppressWarnings("unchecked")
+    private static Holder<MobEffect>[] newChosenArray() {
+        return (Holder<MobEffect>[]) new Holder[CHOSEN_SLOTS];
+    }
 
     public EnhancedBeaconBlockEntity(BlockPos pos, BlockState state) {
         super(EnhancedBeaconsRegistries.ENHANCED_BEACON_BLOCK_ENTITY.get(), pos, state);
@@ -141,6 +151,13 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
             }
             if (secondary != null) {
                 player.addEffect(new MobEffectInstance(secondary, duration, amplifier(secondaryLevel), true, true));
+            }
+            if (getTier() >= 4) {
+                for (int slot = 0; slot < CHOSEN_SLOTS; slot++) {
+                    if (chosenEffects[slot] != null) {
+                        player.addEffect(new MobEffectInstance(chosenEffects[slot], duration, amplifier(chosenLevels[slot]), true, true));
+                    }
+                }
             }
             if (EnhancedBeaconsConfig.isBonusEnabled(TierBonus.NIGHT_VISION)) {
                 player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, duration, 0, true, false, false));
@@ -282,6 +299,22 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         syncToClient();
     }
 
+    public void updateChosenEffects(Holder<MobEffect>[] effects, int[] levels) {
+        for (int slot = 0; slot < CHOSEN_SLOTS; slot++) {
+            this.chosenEffects[slot] = effects[slot];
+            this.chosenLevels[slot] = Mth.clamp(levels[slot], 1, CHOSEN_MAX_LEVEL);
+        }
+        syncToClient();
+    }
+
+    public Holder<MobEffect> getChosenEffect(int slot) {
+        return this.chosenEffects[slot];
+    }
+
+    public int getChosenLevel(int slot) {
+        return this.chosenLevels[slot];
+    }
+
     public Map<TierBonus, Integer> getStrengths() {
         Map<TierBonus, Integer> copy = new EnumMap<>(TierBonus.class);
         for (TierBonus bonus : TierBonus.withStrength()) {
@@ -398,6 +431,30 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         return effects;
     }
 
+    public static List<Holder<MobEffect>> chosenCandidates() {
+        List<String> blacklist = new ArrayList<>(EnhancedBeaconsConfig.CHOSEN_BLACKLIST.get());
+        boolean hideHarmful = EnhancedBeaconsConfig.HIDE_HARMFUL_EFFECTS.get();
+        List<Holder<MobEffect>> effects = new ArrayList<>();
+        for (Holder.Reference<MobEffect> holder : BuiltInRegistries.MOB_EFFECT.holders().toList()) {
+            MobEffect effect = holder.value();
+            if (effect.isInstantenous()) {
+                continue;
+            }
+            if (hideHarmful && effect.getCategory() == MobEffectCategory.HARMFUL) {
+                continue;
+            }
+            if (holder.unwrapKey().map(key -> blacklist.contains(key.location().toString())).orElse(false)) {
+                continue;
+            }
+            effects.add(holder);
+        }
+        return effects;
+    }
+
+    public static Set<Holder<MobEffect>> allowedChosen() {
+        return new HashSet<>(chosenCandidates());
+    }
+
     public static Set<Holder<MobEffect>> allowedEffects() {
         return new HashSet<>(guiEffects());
     }
@@ -435,6 +492,10 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
                 this.strengths.put(bonus, tag.getInt("strength_" + bonus.id()));
             }
         }
+        for (int slot = 0; slot < CHOSEN_SLOTS; slot++) {
+            this.chosenEffects[slot] = loadEffect(tag, "chosen_effect_" + slot);
+            this.chosenLevels[slot] = Mth.clamp(tag.getInt("chosen_level_" + slot), 1, CHOSEN_MAX_LEVEL);
+        }
     }
 
     @Override
@@ -447,6 +508,10 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         tag.putInt("secondary_level", this.secondaryLevel);
         for (TierBonus bonus : TierBonus.withStrength()) {
             tag.putInt("strength_" + bonus.id(), strengthOf(bonus));
+        }
+        for (int slot = 0; slot < CHOSEN_SLOTS; slot++) {
+            storeEffect(tag, "chosen_effect_" + slot, this.chosenEffects[slot]);
+            tag.putInt("chosen_level_" + slot, this.chosenLevels[slot]);
         }
     }
 
