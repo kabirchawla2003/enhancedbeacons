@@ -13,6 +13,7 @@ import com.example.enhancedbeacons.EnhancedBeaconsAdvancements;
 import com.example.enhancedbeacons.EnhancedBeaconsConfig;
 import com.example.enhancedbeacons.EnhancedBeaconsRegistries;
 import com.example.enhancedbeacons.bonus.BeaconBonuses;
+import com.example.enhancedbeacons.bonus.MekanismBonuses;
 import com.example.enhancedbeacons.bonus.TierBonus;
 import com.example.enhancedbeacons.menu.EnhancedBeaconMenu;
 
@@ -37,6 +38,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.minecraft.world.level.Level;
@@ -91,6 +93,9 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel) {
             beacon.chargeInventories(level, pos);
             beacon.repairInventories(level, pos);
+        }
+        if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel serverLevel && gameTime % 5L == 0L && ModList.get().isLoaded("mekanism")) {
+            MekanismBonuses.clearRadiation(serverLevel, pos, beacon.getRange());
         }
         if (beacon.isActive() && level instanceof ServerLevel serverLevel) {
             boolean growth = isBonusEnabled(TierBonus.GROWTH);

@@ -109,6 +109,10 @@ dependencies {
     if (relicsJar.exists()) {
         compileOnly files(relicsJar)
     }
+    def mekanismJar = file("C:/Users/kabir/AppData/Roaming/.minecraft/versions/All the Mods 10 - ATM10 All the Mods 10-8.0/mods/Mekanism-1.21.1-10.7.19.85.jar")
+    if (mekanismJar.exists()) {
+        compileOnly files(mekanismJar)
+    }
     def curiosJar = file("C:/Users/kabir/AppData/Roaming/.minecraft/versions/All the Mods 10 - ATM10 All the Mods 10-8.0/mods/curios-neoforge-9.5.1+1.21.1.jar")
     if (curiosJar.exists()) {
         compileOnly files(curiosJar)
