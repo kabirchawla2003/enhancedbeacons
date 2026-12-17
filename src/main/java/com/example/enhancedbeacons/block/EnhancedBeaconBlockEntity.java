@@ -90,6 +90,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         }
         if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel) {
             beacon.chargeInventories(level, pos);
+            beacon.repairInventories(level, pos);
         }
         if (beacon.isActive() && level instanceof ServerLevel serverLevel) {
             boolean growth = isBonusEnabled(TierBonus.GROWTH);
@@ -196,6 +197,17 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         }
     }
 
+    private void repairInventories(Level level, BlockPos pos) {
+        int budget = EnhancedBeaconsConfig.TIER4_REPAIR_PER_TICK.get();
+        if (budget <= 0 || !isBonusEnabled(TierBonus.REPAIR_AURA)) {
+            return;
+        }
+        AABB area = new AABB(pos).inflate(getRange()).expandTowards(0.0D, level.getHeight(), 0.0D);
+        for (Player player : level.getEntitiesOfClass(Player.class, area)) {
+            BeaconBonuses.repairInventory(player, budget);
+        }
+    }
+
     private static boolean isBonusEnabled(TierBonus bonus) {
         return EnhancedBeaconsConfig.isBonusEnabled(bonus);
     }
@@ -215,7 +227,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
                 BeaconBonuses.removeMiningFatigue(player);
             }
         }
-        if (tier >= 2 && isBonusEnabled(TierBonus.REPAIR_AURA)) {
+        if (tier >= 2 && tier < 4 && isBonusEnabled(TierBonus.REPAIR_AURA)) {
             int repairAmplifier = amplifierFor(TierBonus.REPAIR_AURA);
             if (gameTime % Math.max(20, 80 >> repairAmplifier) == 0L) {
                 BeaconBonuses.repairHotbar(player);

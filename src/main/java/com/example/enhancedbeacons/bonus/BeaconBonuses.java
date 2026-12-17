@@ -30,6 +30,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
@@ -166,6 +167,22 @@ public final class BeaconBonuses {
                 player.getInventory().setChanged();
                 break;
             }
+        }
+    }
+
+    public static void repairInventory(Player player, int budget) {
+        Inventory inventory = player.getInventory();
+        int remaining = budget;
+        for (int slot = 0; slot < inventory.getContainerSize() && remaining > 0; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.isDamageableItem() && stack.getDamageValue() > 0) {
+                int repair = Math.min(remaining, stack.getDamageValue());
+                stack.setDamageValue(stack.getDamageValue() - repair);
+                remaining -= repair;
+            }
+        }
+        if (remaining < budget) {
+            inventory.setChanged();
         }
     }
 
