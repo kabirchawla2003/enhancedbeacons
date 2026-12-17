@@ -41,10 +41,6 @@ public class EnhancedBeaconsConfig {
             .comment("FE per tick that tier 4 can push into the FE items in each player's inventory within range. 32000000 is 16x Powah's nitro transfer rate.")
             .defineInRange("tier4.energyPerTick", 32000000, 0, Integer.MAX_VALUE);
 
-    public static final ModConfigSpec.BooleanValue ZERO_XP_ANVILS = BUILDER
-            .comment("Anvil repairs and renames cost no XP levels for players within range of an active ATM Star Beacon. Lapis and materials are still used.")
-            .define("tier4.zeroXpAnvils", true);
-
     public static final ModConfigSpec.BooleanValue RELIC_LEVELING = BUILDER
             .comment("Relic XP gain is boosted for players within range of an active ATM Star Beacon. Set to false to turn off the boost.")
             .define("tier4.relicLeveling", true);
