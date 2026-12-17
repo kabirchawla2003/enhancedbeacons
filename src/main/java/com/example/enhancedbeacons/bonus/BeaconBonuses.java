@@ -144,9 +144,8 @@ public final class BeaconBonuses {
         if (entity.getType().getCategory() != MobCategory.MONSTER) {
             return;
         }
-        int strength = Math.min(amplifier, 2);
-        entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, strength, false, true));
-        entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, strength, false, true));
+        entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, amplifier, false, true));
+        entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, amplifier, false, true));
         float room = entity.getHealth() - 1.0F;
         if (room > 0.0F) {
             entity.hurt(entity.damageSources().magic(), Math.min(0.5F * (amplifier + 1), room));
