@@ -3,6 +3,8 @@ package com.example.enhancedbeacons.bonus;
 import com.example.enhancedbeacons.EnhancedBeaconsConfig;
 
 import mekanism.api.radiation.IRadiationSource;
+import mekanism.api.radiation.capability.IRadiationEntity;
+import mekanism.common.capabilities.Capabilities;
 import mekanism.common.lib.radiation.PlayerExposure;
 import mekanism.common.lib.radiation.RadiationManager;
 import net.minecraft.core.BlockPos;
@@ -38,6 +40,10 @@ public final class MekanismBonuses {
         }
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(center) <= rangeSq) {
+                IRadiationEntity radiation = player.getCapability(Capabilities.RADIATION_ENTITY);
+                if (radiation != null) {
+                    radiation.set(0);
+                }
                 PlayerExposure.resetPlayer(player.getUUID());
             }
         }
