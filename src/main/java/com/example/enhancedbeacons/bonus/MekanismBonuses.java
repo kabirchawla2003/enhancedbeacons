@@ -3,9 +3,11 @@ package com.example.enhancedbeacons.bonus;
 import com.example.enhancedbeacons.EnhancedBeaconsConfig;
 
 import mekanism.api.radiation.IRadiationSource;
+import mekanism.common.lib.radiation.PlayerExposure;
 import mekanism.common.lib.radiation.RadiationManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -33,6 +35,11 @@ public final class MekanismBonuses {
         }
         for (BlockPos sourcePos : sources) {
             RadiationManager.get().removeRadiationSource(level, sourcePos);
+        }
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(center) <= rangeSq) {
+                PlayerExposure.resetPlayer(player.getUUID());
+            }
         }
     }
 }
