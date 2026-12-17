@@ -69,7 +69,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     private int secondaryLevel = 1;
     private final Map<TierBonus, Integer> strengths = new EnumMap<>(TierBonus.class);
     public static final int CHOSEN_SLOTS = 5;
-    public static final int CHOSEN_MAX_LEVEL = 5;
+    public static final int CHOSEN_MAX_LEVEL = 8;
     private final Holder<MobEffect>[] chosenEffects = newChosenArray();
     private final int[] chosenLevels = new int[CHOSEN_SLOTS];
 

@@ -34,15 +34,20 @@ public class ChosenEffectsScreen extends Screen {
     private static final ResourceLocation BUTTON_SPRITE = ResourceLocation.withDefaultNamespace("container/beacon/button");
     private static final int SLOTS = EnhancedBeaconBlockEntity.CHOSEN_SLOTS;
     private static final int MAX_LEVEL = EnhancedBeaconBlockEntity.CHOSEN_MAX_LEVEL;
-    private static final int WIDTH = 240;
-    private static final int HEIGHT = 220;
+    private static final int WIDTH = 252;
+    private static final int HEIGHT = 262;
     private static final int COLUMNS = 8;
-    private static final int ROWS = 2;
+    private static final int ROWS = 3;
     private static final int PER_PAGE = COLUMNS * ROWS;
-    private static final int CELL = 24;
-    private static final int GRID_TOP = 56;
-    private static final int SLOT_TOP = 150;
-    private static final int SLOT_HEIGHT = 26;
+    private static final int CELL = 26;
+    private static final int PAD = 10;
+    private static final int SEARCH_Y = 26;
+    private static final int GRID_Y = 56;
+    private static final int NAV_Y = GRID_Y + ROWS * CELL + 4;
+    private static final int SLOT_HEADER_Y = NAV_Y + 28;
+    private static final int SLOT_Y = SLOT_HEADER_Y + 14;
+    private static final int SLOT_ROW = 24;
+    private static final int APPLY_Y = SLOT_Y + SLOTS * SLOT_ROW + 10;
 
     private final BlockPos pos;
     private final Screen parent;
@@ -73,46 +78,46 @@ public class ChosenEffectsScreen extends Screen {
         this.left = (this.width - WIDTH) / 2;
         this.top = (this.height - HEIGHT) / 2;
         if (this.search == null) {
-            this.search = new EditBox(this.font, this.left + 8, this.top + 26, WIDTH - 16, 18, Component.translatable("gui.enhancedbeacons.search"));
+            this.search = new EditBox(this.font, this.left + PAD, this.top + SEARCH_Y, WIDTH - PAD * 2, 18, Component.translatable("gui.enhancedbeacons.search"));
+            this.search.setHint(Component.translatable("gui.enhancedbeacons.search"));
             this.search.setResponder(text -> {
                 this.page = 0;
                 refresh();
             });
         } else {
-            this.search.setX(this.left + 8);
-            this.search.setY(this.top + 26);
+            this.search.setX(this.left + PAD);
+            this.search.setY(this.top + SEARCH_Y);
         }
         this.addRenderableWidget(this.search);
-        this.setInitialFocus(this.search);
         updateFilter();
 
         int start = this.page * PER_PAGE;
         for (int i = 0; i < PER_PAGE && start + i < this.filtered.size(); i++) {
-            this.addRenderableWidget(new EffectCell(this.left + 8 + (i % COLUMNS) * CELL, this.top + GRID_TOP + (i / COLUMNS) * CELL, this.filtered.get(start + i)));
+            this.addRenderableWidget(new EffectCell(this.left + PAD + (i % COLUMNS) * CELL, this.top + GRID_Y + (i / COLUMNS) * CELL, this.filtered.get(start + i)));
         }
 
         this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.prev"), button -> changePage(-1))
-                .pos(this.left + 8, this.top + 124).size(60, 20).build()).active = this.page > 0;
+                .pos(this.left + PAD, this.top + NAV_Y).size(70, 20).build()).active = this.page > 0;
         this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.next"), button -> changePage(1))
-                .pos(this.left + WIDTH - 68, this.top + 124).size(60, 20).build()).active = this.page + 1 < pageCount();
+                .pos(this.left + WIDTH - PAD - 70, this.top + NAV_Y).size(70, 20).build()).active = this.page + 1 < pageCount();
 
         for (int slot = 0; slot < SLOTS; slot++) {
-            int y = this.top + SLOT_TOP + slot * SLOT_HEIGHT;
+            int y = this.top + SLOT_Y + slot * SLOT_ROW;
             int index = slot;
             this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.clear"), button -> {
                 this.effects[index] = null;
                 refresh();
-            }).pos(this.left + 120, y).size(50, 20).build());
+            }).pos(this.left + 128, y).size(56, 20).build());
             this.addRenderableWidget(Button.builder(levelLabel(this.levels[index]), button -> {
                 this.levels[index] = this.levels[index] % MAX_LEVEL + 1;
                 refresh();
-            }).pos(this.left + 174, y).size(58, 20).build());
+            }).pos(this.left + 188, y).size(54, 20).build());
         }
 
         this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.apply"), button -> apply())
-                .pos(this.left + 8, this.top + 190).size(110, 20).build());
+                .pos(this.left + PAD, this.top + APPLY_Y).size(116, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("gui.enhancedbeacons.back"), button -> this.onClose())
-                .pos(this.left + WIDTH - 118, this.top + 190).size(110, 20).build());
+                .pos(this.left + WIDTH - PAD - 116, this.top + APPLY_Y).size(116, 20).build());
     }
 
     private void refresh() {
@@ -188,14 +193,18 @@ public class ChosenEffectsScreen extends Screen {
         int x = (this.width - WIDTH) / 2;
         int y = (this.height - HEIGHT) / 2;
         guiGraphics.fill(x, y, x + WIDTH, y + HEIGHT, 0xE0101018);
-        guiGraphics.drawCenteredString(this.font, this.title, x + WIDTH / 2, y + 8, 0xFFFFFF);
+        guiGraphics.fill(x, y, x + WIDTH, y + 1, 0xFF6A4FA0);
+        guiGraphics.fill(x, y + HEIGHT - 1, x + WIDTH, y + HEIGHT, 0xFF6A4FA0);
+        guiGraphics.fill(x, y, x + 1, y + HEIGHT, 0xFF6A4FA0);
+        guiGraphics.fill(x + WIDTH - 1, y, x + WIDTH, y + HEIGHT, 0xFF6A4FA0);
+        guiGraphics.drawCenteredString(this.font, this.title, x + WIDTH / 2, y + 10 - 2, 0xFFFFFF);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.drawCenteredString(this.font, Component.translatable("gui.enhancedbeacons.page", this.page + 1, pageCount()), x + WIDTH / 2, y + 128, 0xE0E0E0);
-        guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.chosen_header"), x + 8, y + SLOT_TOP - 12, 0xE0E0E0, false);
+        guiGraphics.drawCenteredString(this.font, Component.translatable("gui.enhancedbeacons.page", this.page + 1, pageCount()), x + WIDTH / 2, y + NAV_Y + 6, 0xE0E0E0);
+        guiGraphics.drawString(this.font, Component.translatable("gui.enhancedbeacons.chosen_header"), x + PAD, y + SLOT_HEADER_Y, 0xE0E0E0, false);
         for (int slot = 0; slot < SLOTS; slot++) {
             Holder<MobEffect> effect = this.effects[slot];
             Component name = effect == null ? Component.translatable("gui.enhancedbeacons.empty") : Component.translatable(effect.value().getDescriptionId());
-            guiGraphics.drawString(this.font, this.font.plainSubstrByWidth(name.getString(), 104), x + 8, y + SLOT_TOP + slot * SLOT_HEIGHT + 6, 0xE0E0E0, false);
+            guiGraphics.drawString(this.font, this.font.plainSubstrByWidth(name.getString(), 110), x + PAD, y + SLOT_Y + slot * SLOT_ROW + 6, 0xE0E0E0, false);
         }
     }
 
