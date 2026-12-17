@@ -1,6 +1,6 @@
 # Enhanced Beacons
 
-Status: **Tiers 1 to 3 implemented and in-game tested. ATM Star Beacon (tier 4) in progress: features 1 and 2 done and in-game tested.**
+Status: **Tiers 1 to 3 implemented and in-game tested. ATM Star Beacon (tier 4) in progress: features 1 to 5 done and in-game tested.**
 
 ## Goal
 
@@ -39,7 +39,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done and built.
 - [x] **2. Passive strength per bonus.** Each Unobtainium passive gets its own strength, for example Fertility from 1 to 8. Default is 4. Shown in a two-column grid in the tier 4 GUI. Built and tested in game.
 - [x] **3. Energy transfer.** Fills every FE item in the inventory of players in range, at 16x Powah's highest transfer rate (`nitro` = 2,000,000 FE/t, so 32,000,000 FE/t). Config value is editable. Built and tested in game. Fills every FE item in the inventory of players in range, at 16x Powah's highest transfer rate (`nitro` = 2,000,000 FE/t, so 32,000,000 FE/t). Config value is editable.
 - [x] **4. Pet immortality.** Tamed animals of players in range of an active tier 4 beacon take no damage. Void damage is ignored, as agreed. Built and tested in game. Pet Healing was removed at the user's request.
-- [~] **5. Hunger lock.** Food level does not drop for players in range. Exhaustion is reset every 10 ticks. Food is capped at 18 so every food is still edible, and saturation is held at max while in range. Toggle: `tier4.hungerLock`. Built, awaiting in-game test.
+- [x] **5. Hunger lock.** Food level does not drop for players in range. Exhaustion is reset every 10 ticks. Food is capped at 18 so every food is still edible, and saturation is held at max while in range. Toggle: `tier4.hungerLock`. Built and tested in game. Saturation does not heal health in range; accepted as is.
 - [ ] **6. Very fast inventory repair.** Repairs all damaged items in the player's inventory at a high configurable rate per tick. Replaces the one-item-per-80-ticks limit for this tier only.
 - [ ] **7. Drop multiplier.** Extra mob drops and extra ore drops for players in range. Uses the existing ore pattern, with a configurable multiplier.
 - [ ] **8. Relics and Artifacts 2x leveling.** Doubles XP gained by Relics and Artifacts items for players in range. Needs the setter or cancel-and-regrant check first. Artifacts has no leveling code in my first scan, so I'll confirm which mod's items it applies to.
