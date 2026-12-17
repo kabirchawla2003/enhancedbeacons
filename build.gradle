@@ -104,6 +104,16 @@ dependencies {
     // For all intends and purposes: You can treat this dependency as if it is a normal library you would use.
     implementation "net.neoforged:neoforge:${neo_version}"
 
+    // Relics is optional at runtime. The compile-only jar is read from the local ATM10 install.
+    def relicsJar = file("C:/Users/kabir/AppData/Roaming/.minecraft/versions/All the Mods 10 - ATM10 All the Mods 10-8.0/mods/relics-1.21.1-0.12.8.jar")
+    if (relicsJar.exists()) {
+        compileOnly files(relicsJar)
+    }
+    def curiosJar = file("C:/Users/kabir/AppData/Roaming/.minecraft/versions/All the Mods 10 - ATM10 All the Mods 10-8.0/mods/curios-neoforge-9.5.1+1.21.1.jar")
+    if (curiosJar.exists()) {
+        compileOnly files(curiosJar)
+    }
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

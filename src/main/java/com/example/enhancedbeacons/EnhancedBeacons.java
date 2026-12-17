@@ -3,12 +3,14 @@ package com.example.enhancedbeacons;
 import org.slf4j.Logger;
 
 import com.example.enhancedbeacons.bonus.BeaconBonuses;
+import com.example.enhancedbeacons.bonus.RelicBonuses;
 import com.example.enhancedbeacons.network.EnhancedBeaconsNetwork;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
@@ -27,6 +29,9 @@ public class EnhancedBeacons {
         NeoForge.EVENT_BUS.addListener(BeaconBonuses::onBlockDrops);
         NeoForge.EVENT_BUS.addListener(BeaconBonuses::onExperienceDrop);
         NeoForge.EVENT_BUS.addListener(BeaconBonuses::onMobDrops);
+        if (ModList.get().isLoaded("relics")) {
+            RelicBonuses.register();
+        }
         NeoForge.EVENT_BUS.addListener(BeaconBonuses::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(BeaconBonuses::onPetDamage);
         modContainer.registerConfig(ModConfig.Type.COMMON, EnhancedBeaconsConfig.SPEC);

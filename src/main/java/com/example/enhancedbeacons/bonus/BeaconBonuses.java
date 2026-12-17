@@ -250,7 +250,7 @@ public final class BeaconBonuses {
         }
     }
 
-    private static boolean isWithinActiveTierFour(Player owner) {
+    public static boolean isWithinActiveTierFour(Player owner) {
         Set<BlockPos> positions = TIER_FOUR_BEACONS.get(owner.level().dimension());
         if (positions == null) {
             return false;

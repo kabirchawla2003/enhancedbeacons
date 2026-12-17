@@ -41,6 +41,13 @@ public class EnhancedBeaconsConfig {
             .comment("FE per tick that tier 4 can push into the FE items in each player's inventory within range. 32000000 is 16x Powah's nitro transfer rate.")
             .defineInRange("tier4.energyPerTick", 32000000, 0, Integer.MAX_VALUE);
 
+    public static final ModConfigSpec.BooleanValue RELIC_LEVELING = BUILDER
+            .comment("Relic XP gain is boosted for players within range of an active ATM Star Beacon. Set to false to turn off the boost.")
+            .define("tier4.relicLeveling", true);
+    public static final ModConfigSpec.DoubleValue TIER4_RELIC_LEVELING = BUILDER
+            .comment("Multiplier on Relic XP gain for players in range of an active ATM Star Beacon. 2.0 is double.")
+            .defineInRange("tier4.relicLevelingMultiplier", 2.0D, 1.0D, 10.0D);
+
     public static final ModConfigSpec.DoubleValue TIER4_DROP_MULTIPLIER = BUILDER
             .comment("Drop multiplier for players in range of an active ATM Star Beacon. Applies to ore drops they mine and mob drops from mobs they kill. 2.0 doubles the drops, 1.5 adds an extra copy half the time.")
             .defineInRange("tier4.dropMultiplier", 2.0D, 1.0D, 10.0D);
