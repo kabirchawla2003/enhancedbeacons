@@ -107,11 +107,18 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
             beacon.chargeInventories(level, pos);
             beacon.repairInventories(level, pos);
         }
-        if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel serverLevel && EnhancedBeaconsConfig.FAST_TICK.get()) {
+        boolean fastTick = EnhancedBeaconsConfig.FAST_TICK.get();
+        boolean machineEnergy = EnhancedBeaconsConfig.MACHINE_ENERGY.get();
+        if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel serverLevel && (fastTick || machineEnergy)) {
             if (gameTime % FAST_TICK_SCAN_INTERVAL == 0L || beacon.fastTickTargets == null) {
                 beacon.fastTickTargets = BeaconBonuses.findFastTickTargets(serverLevel, pos, beacon.getRange());
             }
-            BeaconBonuses.fastTick(serverLevel, beacon.fastTickTargets);
+            if (fastTick) {
+                BeaconBonuses.fastTick(serverLevel, beacon.fastTickTargets);
+            }
+            if (machineEnergy) {
+                BeaconBonuses.chargeMachines(serverLevel, beacon.fastTickTargets, EnhancedBeaconsConfig.TIER4_ENERGY_PER_TICK.get());
+            }
         }
         if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel serverLevel && gameTime % 5L == 0L && ModList.get().isLoaded("mekanism")) {
             MekanismBonuses.clearRadiation(serverLevel, pos, beacon.getRange());

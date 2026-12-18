@@ -60,6 +60,9 @@ public class EnhancedBeaconsConfig {
             .comment("Durability repaired per tick across all damaged items in each player's inventory within range of an active ATM Star Beacon. Replaces the hotbar Repair Aura for tier 4. Set to 0 to turn it off.")
             .defineInRange("tier4.repairPerTick", 20, 0, 100000);
 
+    public static final ModConfigSpec.BooleanValue MACHINE_ENERGY = BUILDER
+            .comment("Whitelisted machines (see tier4.fastTickWhitelist) within range of an active ATM Star Beacon receive FE, up to tier4.energyPerTick per tick each. Set to false to turn it off.")
+            .define("tier4.machineEnergy", true);
     public static final ModConfigSpec.BooleanValue FAST_TICK = BUILDER
             .comment("Whitelisted machines and bees within range of an active ATM Star Beacon tick 3x as fast. Set to false to turn it off.")
             .define("tier4.fastTick", true);

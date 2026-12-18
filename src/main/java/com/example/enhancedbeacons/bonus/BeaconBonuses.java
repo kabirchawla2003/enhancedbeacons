@@ -15,7 +15,10 @@ import com.example.enhancedbeacons.EnhancedBeaconsConfig;
 import com.example.enhancedbeacons.block.EnhancedBeaconBlockEntity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -372,6 +375,28 @@ public final class BeaconBonuses {
             }
         }
         return false;
+    }
+
+    public static void chargeMachines(ServerLevel level, List<BlockEntity> targets, int budget) {
+        if (budget <= 0) {
+            return;
+        }
+        for (BlockEntity blockEntity : targets) {
+            if (blockEntity.isRemoved()) {
+                continue;
+            }
+            BlockPos pos = blockEntity.getBlockPos();
+            int remaining = budget;
+            for (Direction direction : Direction.values()) {
+                if (remaining <= 0) {
+                    break;
+                }
+                IEnergyStorage storage = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, direction);
+                if (storage != null) {
+                    remaining -= storage.receiveEnergy(remaining, false);
+                }
+            }
+        }
     }
 
     public static void fastTick(ServerLevel level, List<BlockEntity> targets) {
