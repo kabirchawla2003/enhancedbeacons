@@ -386,17 +386,19 @@ public final class BeaconBonuses {
                 continue;
             }
             BlockPos pos = blockEntity.getBlockPos();
-            int remaining = budget;
+            int remaining = budget - receiveEnergy(level, pos, null, budget);
             for (Direction direction : Direction.values()) {
                 if (remaining <= 0) {
                     break;
                 }
-                IEnergyStorage storage = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, direction);
-                if (storage != null) {
-                    remaining -= storage.receiveEnergy(remaining, false);
-                }
+                remaining -= receiveEnergy(level, pos, direction, remaining);
             }
         }
+    }
+
+    private static int receiveEnergy(ServerLevel level, BlockPos pos, Direction direction, int amount) {
+        IEnergyStorage storage = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, direction);
+        return storage == null ? 0 : storage.receiveEnergy(amount, false);
     }
 
     public static void fastTick(ServerLevel level, List<BlockEntity> targets) {
