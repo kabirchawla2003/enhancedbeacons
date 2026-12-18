@@ -5,7 +5,13 @@ import com.example.enhancedbeacons.block.EnhancedBeaconBlockEntity;
 import com.example.enhancedbeacons.block.EnhancedBeaconItem;
 import com.example.enhancedbeacons.menu.EnhancedBeaconMenu;
 
+import com.example.enhancedbeacons.particle.StarParticleOptions;
+import com.mojang.serialization.MapCodec;
+
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
@@ -23,6 +29,18 @@ public final class EnhancedBeaconsRegistries {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(EnhancedBeacons.MODID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, EnhancedBeacons.MODID);
     public static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(BuiltInRegistries.MENU, EnhancedBeacons.MODID);
+    public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, EnhancedBeacons.MODID);
+    public static final DeferredHolder<ParticleType<?>, ParticleType<StarParticleOptions>> STAR_PARTICLE = PARTICLE_TYPES.register("star", () -> new ParticleType<StarParticleOptions>(false) {
+        @Override
+        public MapCodec<StarParticleOptions> codec() {
+            return StarParticleOptions.CODEC;
+        }
+
+        @Override
+        public StreamCodec<? super RegistryFriendlyByteBuf, StarParticleOptions> streamCodec() {
+            return StarParticleOptions.STREAM_CODEC;
+        }
+    });
     public static final DeferredBlock<EnhancedBeaconBlock> ALLTHEMODIUM_ENHANCED_BEACON = registerBeacon("enhanced_allthemodium_beacon", 1);
     public static final DeferredBlock<EnhancedBeaconBlock> VIBRANIUM_ENHANCED_BEACON = registerBeacon("enhanced_vibranium_beacon", 2);
     public static final DeferredBlock<EnhancedBeaconBlock> UNOBTAINIUM_ENHANCED_BEACON = registerBeacon("enhanced_unobtainium_beacon", 3);
@@ -46,6 +64,7 @@ public final class EnhancedBeaconsRegistries {
         ITEMS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);
         MENU_TYPES.register(modEventBus);
+        PARTICLE_TYPES.register(modEventBus);
     }
 
     private static DeferredBlock<EnhancedBeaconBlock> registerBeacon(String name, int tier) {

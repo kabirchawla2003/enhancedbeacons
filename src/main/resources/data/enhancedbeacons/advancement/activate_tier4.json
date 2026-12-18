@@ -1,0 +1,23 @@
+{
+  "parent": "enhancedbeacons:activate_tier3",
+  "display": {
+    "icon": {
+      "id": "enhancedbeacons:enhanced_atm_star_beacon"
+    },
+    "title": {
+      "translate": "advancements.enhancedbeacons.activate_tier4.title"
+    },
+    "description": {
+      "translate": "advancements.enhancedbeacons.activate_tier4.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

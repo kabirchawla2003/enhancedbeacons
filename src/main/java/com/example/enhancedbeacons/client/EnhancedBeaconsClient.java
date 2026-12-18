@@ -12,6 +12,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
 @EventBusSubscriber(modid = EnhancedBeacons.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class EnhancedBeaconsClient {
@@ -30,6 +31,11 @@ public final class EnhancedBeaconsClient {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(EnhancedBeaconsRegistries.ENHANCED_BEACON_MENU.get(), EnhancedBeaconScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void registerParticles(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(EnhancedBeaconsRegistries.STAR_PARTICLE.get(), StarParticle.Provider::new);
     }
 
     @SubscribeEvent

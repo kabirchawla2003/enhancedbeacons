@@ -66,7 +66,7 @@ Bonuses stack: each tier keeps everything from the tier below it. You can't pick
 |---|---|
 | 🟨 Allthemodium | Night Vision, Growth, Sapling Growth, Aquaculture |
 | 🟩 Vibranium | Everything above, plus Repair Aura, Fertility, Breeding, XP Boost, Mining Fatigue Relief |
-| 🟪 Unobtainium | Everything above, plus Feeding, Hostile Weakening, Ore Luck |
+| 🟪 Unobtainium | Everything above, plus Feeding, Hostile Weakening, Ore Luck, Pet Healing |
 
 None of these show up as status effects on you. The beacon handles them directly. Growth and Sapling Growth check 10 blocks up and down. Everything else uses the full height.
 
@@ -85,6 +85,7 @@ None of these show up as status effects on you. The beacon handles them directly
 - **Feeding:** restores hunger for players in range.
 - **Hostile Weakening:** applies weakness and slowness to hostile mobs in range. It also deals a small magic damage tick, which can't take a mob below 1 HP.
 - **Ore Luck:** breaking an ore in range can give an extra drop.
+- **Pet Healing:** heals tamed pets in range.
 
 Bonus strength comes from the tier, not the GUI levels. Tier 1 uses level I, tier 2 uses level II, and tier 3 uses level III, capped by each tier's max level.
 

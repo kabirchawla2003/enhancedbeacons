@@ -152,6 +152,12 @@ public final class BeaconBonuses {
         }
     }
 
+    public static void healPet(TamableAnimal pet, int amplifier) {
+        if (pet.isTame() && pet.getHealth() < pet.getMaxHealth()) {
+            pet.heal(0.5F * (amplifier + 1));
+        }
+    }
+
     public static void weakenMonster(LivingEntity entity, int amplifier) {
         if (entity.getType().getCategory() != MobCategory.MONSTER) {
             return;

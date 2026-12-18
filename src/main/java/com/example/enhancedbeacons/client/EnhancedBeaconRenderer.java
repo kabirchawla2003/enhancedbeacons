@@ -23,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import com.example.enhancedbeacons.particle.StarParticleOptions;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -91,7 +92,7 @@ public class EnhancedBeaconRenderer implements BlockEntityRenderer<EnhancedBeaco
                 spawnHelix(level, random, color, x, y, z, time, 2, 0.6D, 0.07D, 12.0D, 1.0F, 0.35F);
                 spawnShockwave(level, random, color, x, y, z, time, 70.0D, 0.7D, 3.0D, 8.0D, 0.9F, 0.5F);
             }
-            default -> {
+            case 3 -> {
                 spawnHelix(level, random, color, x, y, z, time, 3, 0.7D, 0.12D, 20.0D, 1.2F, 0.5F);
                 spawnShockwave(level, random, color, x, y, z, time, 50.0D, 0.8D, 4.0D, 14.0D, 1.1F, 0.6F);
                 if (random.nextFloat() < 0.3F) {
@@ -101,7 +102,23 @@ public class EnhancedBeaconRenderer implements BlockEntityRenderer<EnhancedBeaco
                     level.addParticle(ParticleTypes.END_ROD, x + Math.cos(angle) * radius, y + height, z + Math.sin(angle) * radius, 0.0D, 0.02D, 0.0D);
                 }
             }
+            default -> {
+                spawnHelix(level, random, color, x, y, z, time, 4, 0.8D, 0.15D, 24.0D, 1.3F, 0.6F);
+                spawnShockwave(level, random, color, x, y, z, time, 40.0D, 0.9D, 5.0D, 16.0D, 1.2F, 0.7F);
+                spawnStars(level, random, color, x, y, z, time);
+            }
         }
+    }
+
+    private static void spawnStars(Level level, RandomSource random, int color, double x, double y, double z, double time) {
+        if (random.nextFloat() >= 0.5F) {
+            return;
+        }
+        double height = random.nextDouble() * 24.0D;
+        double angle = time * 0.03D + random.nextDouble() * Math.PI * 2.0D;
+        double radius = 1.0D + random.nextDouble() * 2.5D;
+        Vector3f rgb = new Vector3f(FastColor.ARGB32.red(color) / 255.0F, FastColor.ARGB32.green(color) / 255.0F, FastColor.ARGB32.blue(color) / 255.0F);
+        level.addParticle(new StarParticleOptions(rgb, 0.35F), x + Math.cos(angle) * radius, y + height, z + Math.sin(angle) * radius, 0.0D, 0.01D, 0.0D);
     }
 
     private static void spawnHelix(Level level, RandomSource random, int color, double x, double y, double z, double time, int strands, double radius, double speed, double height, float scale, float chance) {

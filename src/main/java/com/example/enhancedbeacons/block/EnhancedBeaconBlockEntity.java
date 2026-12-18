@@ -210,6 +210,9 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
                     BeaconBonuses.shortenBreedingCooldown(animal, amplifierFor(TierBonus.BREEDING));
                 }
             }
+            if (tier >= 3 && fortyTicks && entity instanceof TamableAnimal pet && isBonusEnabled(TierBonus.PET_HEALING)) {
+                BeaconBonuses.healPet(pet, amplifierFor(TierBonus.PET_HEALING));
+            }
             if (tier >= 3 && twentyTicks && isBonusEnabled(TierBonus.HOSTILE_WEAKENING)) {
                 BeaconBonuses.weakenMonster(entity, amplifierFor(TierBonus.HOSTILE_WEAKENING));
             }

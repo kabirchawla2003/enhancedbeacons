@@ -22,10 +22,11 @@ public enum TierBonus {
     MINING_FATIGUE_RELIEF("mining_fatigue_relief", 2, vanilla("textures/mob_effect/mining_fatigue.png"), 18),
     FEEDING("feeding", 3, own("feeding"), 18),
     HOSTILE_WEAKENING("hostile_weakening", 3, own("hostile_weakening"), 18),
-    ORE_LUCK("ore_luck", 3, vanilla("textures/mob_effect/luck.png"), 18);
+    ORE_LUCK("ore_luck", 3, vanilla("textures/mob_effect/luck.png"), 18),
+    PET_HEALING("pet_healing", 3, vanilla("textures/mob_effect/regeneration.png"), 18);
 
     private static final Set<TierBonus> STRENGTH_BONUSES = EnumSet.of(GROWTH, SAPLING_GROWTH, AQUACULTURE, REPAIR_AURA, FERTILITY,
-            BREEDING, XP_BOOST, FEEDING, HOSTILE_WEAKENING, ORE_LUCK);
+            BREEDING, XP_BOOST, FEEDING, HOSTILE_WEAKENING, ORE_LUCK, PET_HEALING);
 
     private final String id;
     private final int minTier;
