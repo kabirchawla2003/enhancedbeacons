@@ -1,5 +1,7 @@
 package com.example.enhancedbeacons.block;
 
+import com.example.enhancedbeacons.bonus.DomainAbility;
+
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -39,7 +41,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.minecraft.world.level.Level;
@@ -61,6 +62,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     public static final int MAX_STRENGTH = 8;
     private static final int DEFAULT_STRENGTH = 4;
 
+    private final Set<String> disabled = new HashSet<>();
     private int levels;
     @Nullable
     private List<BlockEntity> fastTickTargets;
@@ -87,6 +89,9 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
 
     public static void tick(Level level, BlockPos pos, BlockState state, EnhancedBeaconBlockEntity beacon) {
         long gameTime = level.getGameTime();
+        if (beacon.getTier() == 4) {
+            beacon.updateStarBase();
+        }
         if (gameTime % CHECK_INTERVAL == 0L) {
             int layers = countLayers(level, pos, beacon.getBaseBlock(), beacon.getTier());
             if (layers != beacon.levels) {
@@ -104,11 +109,11 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
             BeaconBonuses.trackTierFour(level, pos, beacon.isActive());
         }
         if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel) {
-            beacon.chargeInventories(level, pos);
+            if (beacon.enabled(DomainAbility.CHARGING)) beacon.chargeInventories(level, pos);
             beacon.repairInventories(level, pos);
         }
-        boolean fastTick = EnhancedBeaconsConfig.FAST_TICK.get();
-        boolean machineEnergy = EnhancedBeaconsConfig.MACHINE_ENERGY.get();
+        boolean fastTick = beacon.enabled(DomainAbility.ACCELERATION);
+        boolean machineEnergy = beacon.enabled(DomainAbility.MACHINE_POWER);
         if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel serverLevel && (fastTick || machineEnergy)) {
             if (gameTime % FAST_TICK_SCAN_INTERVAL == 0L || beacon.fastTickTargets == null) {
                 beacon.fastTickTargets = BeaconBonuses.findFastTickTargets(serverLevel, pos, beacon.getRange());
@@ -120,12 +125,12 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
                 BeaconBonuses.chargeMachines(serverLevel, beacon.fastTickTargets, EnhancedBeaconsConfig.TIER4_ENERGY_PER_TICK.get());
             }
         }
-        if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel serverLevel && gameTime % 5L == 0L && ModList.get().isLoaded("mekanism")) {
+        if (beacon.isActive() && beacon.getTier() >= 4 && level instanceof ServerLevel serverLevel && gameTime % 5L == 0L && beacon.enabled(DomainAbility.DECONTAMINATION)) {
             MekanismBonuses.clearRadiation(serverLevel, pos, beacon.getRange());
         }
         if (beacon.isActive() && level instanceof ServerLevel serverLevel) {
-            boolean growth = isBonusEnabled(TierBonus.GROWTH);
-            boolean saplings = isBonusEnabled(TierBonus.SAPLING_GROWTH);
+            boolean growth = beacon.isBonusEnabled(TierBonus.GROWTH);
+            boolean saplings = beacon.isBonusEnabled(TierBonus.SAPLING_GROWTH);
             if (growth || saplings) {
                 BeaconBonuses.growPlants(serverLevel, pos, beacon.getRange(), beacon.amplifierFor(TierBonus.GROWTH), beacon.amplifierFor(TierBonus.SAPLING_GROWTH), growth, saplings);
             }
@@ -162,25 +167,42 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         AABB area = new AABB(pos).inflate(getRange()).expandTowards(0.0D, level.getHeight(), 0.0D);
         List<Player> players = level.getEntitiesOfClass(Player.class, area);
         for (Player player : players) {
-            if (primary != null) {
-                player.addEffect(new MobEffectInstance(primary, duration, amplifier(primaryLevel), true, true));
-            }
-            if (secondary != null) {
-                player.addEffect(new MobEffectInstance(secondary, duration, amplifier(secondaryLevel), true, true));
-            }
-            if (getTier() >= 4) {
-                for (int slot = 0; slot < CHOSEN_SLOTS; slot++) {
-                    if (chosenEffects[slot] != null) {
-                        player.addEffect(new MobEffectInstance(chosenEffects[slot], duration, amplifier(chosenLevels[slot]), true, true));
-                    }
-                }
-            }
-            if (EnhancedBeaconsConfig.isBonusEnabled(TierBonus.NIGHT_VISION)) {
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, duration, 0, true, false, false));
-            }
+            applyPersonalEffects(player, duration);
             if (player instanceof ServerPlayer serverPlayer) {
                 grantAchievements(serverPlayer);
             }
+        }
+    }
+
+    private void applyPersonalEffects(Player player, int duration) {
+        if (primary != null) {
+            player.addEffect(new MobEffectInstance(primary, duration, amplifier(primaryLevel), true, true));
+        }
+        if (secondary != null) {
+            player.addEffect(new MobEffectInstance(secondary, duration, amplifier(secondaryLevel), true, true));
+        }
+        if (getTier() >= 4) {
+            for (int slot = 0; slot < CHOSEN_SLOTS; slot++) {
+                if (chosenEffects[slot] != null) {
+                    player.addEffect(new MobEffectInstance(chosenEffects[slot], duration, amplifier(chosenLevels[slot]), true, true));
+                }
+            }
+        }
+        if (isBonusEnabled(TierBonus.NIGHT_VISION)) {
+            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, duration, 0, true, false, false));
+        }
+    }
+
+    public void applyRemoteBonuses(ServerPlayer player, long time) {
+        if (time % CHECK_INTERVAL == 0) {
+            applyPersonalEffects(player, (9 + FULL_LAYERS * 2) * 20);
+        }
+        if (time % 10 == 0) {
+            applyPlayerBonuses(player, 4, time);
+        }
+        if (enabled(DomainAbility.CHARGING)) chargeInventory(player, EnhancedBeaconsConfig.TIER4_ENERGY_PER_TICK.get());
+        if (isBonusEnabled(TierBonus.REPAIR_AURA)) {
+            BeaconBonuses.repairInventory(player, EnhancedBeaconsConfig.TIER4_REPAIR_PER_TICK.get());
         }
     }
 
@@ -226,14 +248,18 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         AABB area = new AABB(pos).inflate(getRange()).expandTowards(0.0D, level.getHeight(), 0.0D);
         int budget = EnhancedBeaconsConfig.TIER4_ENERGY_PER_TICK.get();
         for (Player player : level.getEntitiesOfClass(Player.class, area)) {
-            int remaining = budget;
-            Inventory inventory = player.getInventory();
-            for (int slot = 0; slot < inventory.getContainerSize() && remaining > 0; slot++) {
-                ItemStack stack = inventory.getItem(slot);
-                IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
-                if (storage != null) {
-                    remaining -= storage.receiveEnergy(remaining, false);
-                }
+            chargeInventory(player, budget);
+        }
+    }
+
+    private static void chargeInventory(Player player, int budget) {
+        int remaining = budget;
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize() && remaining > 0; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+            if (storage != null) {
+                remaining -= storage.receiveEnergy(remaining, false);
             }
         }
     }
@@ -249,8 +275,30 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
         }
     }
 
-    private static boolean isBonusEnabled(TierBonus bonus) {
-        return EnhancedBeaconsConfig.isBonusEnabled(bonus);
+    public boolean selected(DomainAbility ability) {
+        return !disabled.contains(ability.id);
+    }
+
+    public boolean enabled(DomainAbility ability) {
+        return selected(ability) && ability.available();
+    }
+
+    public boolean changeAbility(DomainAbility ability, int action) {
+        if (!ability.available(getTier()) || (action != 0 && getTier() != 4)) return false;
+        if (action == 0) {
+            if (!disabled.remove(ability.id)) disabled.add(ability.id);
+        } else if (ability.adjustable() && selected(ability)) {
+            int value = strengthOf(ability.bonus) + (action == 1 ? -1 : 1);
+            strengths.put(ability.bonus, Mth.clamp(value, MIN_STRENGTH, MAX_STRENGTH));
+        } else {
+            return false;
+        }
+        syncToClient();
+        return true;
+    }
+
+    private boolean isBonusEnabled(TierBonus bonus) {
+        return !disabled.contains(bonus.id()) && EnhancedBeaconsConfig.isBonusEnabled(bonus);
     }
 
     private void applyPlayerBonuses(Player player, int tier, long gameTime) {
@@ -280,7 +328,7 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
                 BeaconBonuses.feed(player);
             }
         }
-        if (tier >= 4 && EnhancedBeaconsConfig.HUNGER_LOCK.get()) {
+        if (tier >= 4 && enabled(DomainAbility.SUSTENANCE)) {
             BeaconBonuses.lockHunger(player);
         }
     }
@@ -359,7 +407,26 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
                 + (secondary != null ? secondaryLevel : 0);
     }
 
+    void updateStarBase() {
+        boolean active = hasStarBase();
+        if (active != isActive()) {
+            levels = active ? FULL_LAYERS : 0;
+            if (level instanceof ServerLevel server) {
+                BeaconBonuses.trackTierFour(server, worldPosition, active);
+            }
+            syncToClient();
+        }
+    }
+
+    public boolean hasStarBase() {
+        Block base = getBaseBlock();
+        return level != null && getTier() == 4 && base != null && level.getBlockState(worldPosition.below()).is(base);
+    }
+
     private void syncToClient() {
+        if (getTier() == 4 && level instanceof ServerLevel server) {
+            StellarLinks.get(server).refresh(server, this);
+        }
         setChanged();
         if (this.level != null) {
             this.level.sendBlockUpdated(this.worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
@@ -500,6 +567,8 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        disabled.clear();
+        disabled.addAll(tag.getCompound("DisabledAbilities").getAllKeys());
         this.levels = tag.getInt("Levels");
         this.primary = loadEffect(tag, "primary_effect");
         this.primaryLevel = Math.max(1, tag.getInt("primary_level"));
@@ -520,6 +589,11 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        if (!disabled.isEmpty()) {
+            CompoundTag flags = new CompoundTag();
+            disabled.forEach(id -> flags.putBoolean(id, true));
+            tag.put("DisabledAbilities", flags);
+        }
         tag.putInt("Levels", this.levels);
         storeEffect(tag, "primary_effect", this.primary);
         tag.putInt("primary_level", this.primaryLevel);
@@ -552,6 +626,10 @@ public class EnhancedBeaconBlockEntity extends BlockEntity implements MenuProvid
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new EnhancedBeaconMenu(containerId, this.worldPosition, ContainerLevelAccess.create(this.level, this.worldPosition));
+        EnhancedBeaconMenu menu = new EnhancedBeaconMenu(containerId, this.worldPosition, ContainerLevelAccess.create(this.level, this.worldPosition));
+        if (player instanceof ServerPlayer serverPlayer) {
+            menu.updateBinding(serverPlayer, getTier());
+        }
+        return menu;
     }
 }

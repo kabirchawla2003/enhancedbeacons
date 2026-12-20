@@ -4,6 +4,8 @@ import org.slf4j.Logger;
 
 import com.example.enhancedbeacons.bonus.BeaconBonuses;
 import com.example.enhancedbeacons.bonus.RelicBonuses;
+import com.example.enhancedbeacons.bonus.StellarAbilities;
+import com.example.enhancedbeacons.bonus.SoulPreservation;
 import com.example.enhancedbeacons.network.EnhancedBeaconsNetwork;
 import com.mojang.logging.LogUtils;
 
@@ -34,6 +36,10 @@ public class EnhancedBeacons {
         }
         NeoForge.EVENT_BUS.addListener(BeaconBonuses::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(BeaconBonuses::onPetDamage);
+        NeoForge.EVENT_BUS.addListener(StellarAbilities::tick);
+        NeoForge.EVENT_BUS.addListener(StellarAbilities::protect);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, StellarAbilities::resurrect);
+        SoulPreservation.register();
         modContainer.registerConfig(ModConfig.Type.COMMON, EnhancedBeaconsConfig.SPEC);
     }
 

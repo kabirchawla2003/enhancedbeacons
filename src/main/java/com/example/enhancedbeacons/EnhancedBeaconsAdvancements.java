@@ -8,6 +8,9 @@ import net.minecraft.server.level.ServerPlayer;
 public final class EnhancedBeaconsAdvancements {
     public static final ResourceLocation ROOT = id("root");
 
+    public static final ResourceLocation HEARTLESS = id("heartless_monster");
+    public static final ResourceLocation HEROBRINE = id("herobrine");
+
     private EnhancedBeaconsAdvancements() {
     }
 

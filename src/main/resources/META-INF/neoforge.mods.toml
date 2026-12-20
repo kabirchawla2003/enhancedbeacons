@@ -46,7 +46,7 @@ authors="kabirchawla2003"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Example mod description.
+The Starry Update adds a fourth beacon tier for All the Mods 10. Tune six Domains, power your machines and bind to a Starry Beacon to take personal bonuses across dimensions.
 '''
 
 # The [[accessTransformers]] block allows you to declare where your AT file is.
@@ -97,3 +97,6 @@ Example mod description.
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+[[mixins]]
+config="enhancedbeacons.mixins.json"

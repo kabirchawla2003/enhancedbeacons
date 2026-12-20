@@ -3,7 +3,6 @@ package com.example.enhancedbeacons.client;
 import com.example.enhancedbeacons.EnhancedBeacons;
 import com.example.enhancedbeacons.EnhancedBeaconsRegistries;
 
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -22,6 +21,7 @@ public final class EnhancedBeaconsClient {
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            ItemBlockRenderTypes.setRenderLayer(EnhancedBeaconsRegistries.ATM_STAR_ENHANCED_BEACON.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(EnhancedBeaconsRegistries.ALLTHEMODIUM_ENHANCED_BEACON.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(EnhancedBeaconsRegistries.VIBRANIUM_ENHANCED_BEACON.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(EnhancedBeaconsRegistries.UNOBTAINIUM_ENHANCED_BEACON.get(), RenderType.translucent());

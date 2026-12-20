@@ -4,7 +4,9 @@
 
 **Regular beacons went to the gym. Now they're buff. 💪**
 
-Three crafted beacon tiers for All the Mods 10 (ATM10), with custom beams, effect controls and cumulative perks.
+**v2.0.0 — The Starry Update**
+
+Four beacon tiers for All the Mods 10. Grow crops, protect pets, speed up machines and take personal bonuses across dimensions.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62B47A)
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.235-F16436)
@@ -12,134 +14,86 @@ Three crafted beacon tiers for All the Mods 10 (ATM10), with custom beams, effec
 
 [**Download on CurseForge**](https://www.curseforge.com/minecraft/mc-mods/enhanced-beacons-atm-10) · [Latest GitHub release](https://github.com/kabirchawla2003/enhancedbeacons/releases/latest) · [Report a bug](https://github.com/kabirchawla2003/enhancedbeacons/issues)
 
-![Enhanced beacon tiers](docs/screenshots/tiers.png)
+![The first three beacon tiers](docs/screenshots/tiers.png)
 
 </div>
 
 **Minecraft 1.21.1 · NeoForge · ATM10 8.x**
 
-[Installation](#-get-it) · [Beacon tiers](#-build-your-beacon) · [Player guide and recipes](docs/PLAYER_GUIDE.md) · [Configuration](#️-configuration)
+[What's new](CHANGELOG.md) | [Recipes and player guide](docs/PLAYER_GUIDE.md) | [Configuration](#configuration)
 
-## ✨ What's inside
+## Start here
 
-- 🟨 **Three tiers:** Allthemodium, Vibranium, and Unobtainium beacons. Each one is crafted from ATM materials.
-- 🧱 **Build the pyramid, get the power:** a 4-layer pyramid of the matching ATM block. Iron and gold? Nice try. 😅
-- 🎛️ **Its own GUI:** pick a primary and secondary effect (Haste is in there too!) with a 4-level budget.
-- 🎁 **Free perks:** tier bonuses come automatically, stack as you upgrade, and show up as icons with tooltips.
-- 🔦 **Vanilla still friends:** normal beacon effects still work, and vanilla beacons are left alone.
-- ✨ **Glowing beams:** each tier has its own beam color, a gentle pulse, and particles. Tier 3 adds a halo.
-- 🏆 **Achievements:** unlock an advancement for each tier you activate, plus one for maxing out an Unobtainium Beacon.
+Already have an Unobtainium Beacon? Craft it with **one ATM Star**, then place the Starry Beacon on **one ATM Star Block**. Open **Overview** and choose **Bind Soul** to carry personal bonuses with you. Open **Potion Effects** to fill five slots, or pick a Domain to tune individual bonuses.
 
-![Placed Unobtainium beacon](docs/screenshots/placed.png)
+For a new game, start with Allthemodium and upgrade one tier at a time. Vanilla beacons still work as usual. Enhanced beacons cannot be placed in The Other.
 
-![Enhanced beacon GUI](docs/screenshots/gui.png)
+| Tier | Activation base | Default range | Powers |
+|---|---|---:|---|
+| 1. Allthemodium | Allthemodium Block pyramid | 100 blocks | Up to II |
+| 2. Vibranium | Vibranium Block pyramid | 150 blocks | Up to III |
+| 3. Unobtainium | Unobtainium Block pyramid | 250 blocks | Up to IV |
+| 4. Starry | One ATM Star Block | 750 blocks | Five slots, each up to VIII |
 
-## 📦 Get it
+For Tiers 1–3, build four solid layers, 9×9 at the bottom through 3×3 at the top. Split four levels between two different powers within the tier cap. A Tier 3 beacon can run Haste IV alone or Haste II and Speed II together.
 
-1. Open your **All the Mods 10 8.x** instance (Minecraft 1.21.1, NeoForge).
-2. Download Enhanced Beacons from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/enhanced-beacons-atm-10) or grab the JAR from [GitHub Releases](https://github.com/kabirchawla2003/enhancedbeacons/releases/latest).
-3. Place the JAR in the instance's `mods` folder and launch the game. For multiplayer, install it on both the server and clients.
+## Six Domains
 
-See the [player guide](docs/PLAYER_GUIDE.md) for recipes and setup.
+Each tier inherits the previous bonuses. Open a Domain to toggle an ability, or hover over its name for details. Changes save immediately for that beacon. Tier 4 also lets you adjust supported bonus strengths from 1 to 8. An unavailable control can indicate a server setting or missing integration.
 
-## 🏗️ Build your beacon
-
-Each enhanced beacon is a crafted block. Build a full 4-layer pyramid out of its matching base block, and it springs to life. If the pyramid is incomplete, the beacon just sits there looking pretty: no effects, no bonuses, no growth.
-
-The GUI tells you how many layers are complete, so no guessing.
-
-🚫 Enhanced beacons can't be placed in The Other (`allthemodium:the_other`). Sorry, The Other has its own rules.
-
-| Beacon | Base block | Range | Max level |
-|---|---|---|---|
-| 🟨 Allthemodium Beacon (tier 1) | `allthemodium:allthemodium_block` | 2x | II |
-| 🟩 Vibranium Beacon (tier 2) | `allthemodium:vibranium_block` | 3x | III |
-| 🟪 Unobtainium Beacon (tier 3) | `allthemodium:unobtainium_block` | 5x | IV |
-
-Each beacon gets 4 effect levels to split between its primary and secondary effects. Clear a row to dump all 4 levels into one effect. Tier bonuses don't count against this budget, so they're a free bonus. 🎉
-
-## 🎁 Tier bonuses
-
-Bonuses stack: each tier keeps everything from the tier below it. You can't pick them in the GUI. You just get them.
-
-| Tier | Bonuses |
-|---|---|
-| 🟨 Allthemodium | Night Vision, Growth, Sapling Growth, Aquaculture |
-| 🟩 Vibranium | Everything above, plus Repair Aura, Fertility, Breeding, XP Boost, Mining Fatigue Relief |
-| 🟪 Unobtainium | Everything above, plus Feeding, Hostile Weakening, Ore Luck, Pet Healing |
-
-None of these show up as status effects on you. The beacon handles them directly. Growth and Sapling Growth check 10 blocks up and down. Everything else uses the full height.
-
-<details>
-<summary><b>🔍 Bonus details (click to peek)</b></summary>
-
-- **Night Vision:** the vanilla effect, hidden, given to players in range.
-- **Growth:** randomly samples crops and stems in range and gives them extra random ticks. Each chunk is sampled every 4 seconds, and the work is spread across ticks to avoid lag spikes.
-- **Sapling Growth:** the same sampling, for saplings.
-- **Aquaculture:** while a player in range is fishing, each catch has a chance of an extra copy of the first drop.
-- **Repair Aura:** repairs one damaged item in the player's hotbar per pulse.
-- **Fertility:** speeds up baby animals in range. Plants are not affected.
-- **Breeding:** shortens the breeding cooldown of animals in range.
-- **XP Boost:** players in range get extra experience from kills.
-- **Mining Fatigue Relief:** removes Mining Fatigue from players in range.
-- **Feeding:** restores hunger for players in range.
-- **Hostile Weakening:** applies weakness and slowness to hostile mobs in range. It also deals a small magic damage tick, which can't take a mob below 1 HP.
-- **Ore Luck:** breaking an ore in range can give an extra drop.
-- **Pet Healing:** heals tamed pets in range.
-
-Bonus strength comes from the tier, not the GUI levels. Tier 1 uses level I, tier 2 uses level II, and tier 3 uses level III, capped by each tier's max level.
-
-</details>
-
-## 🎨 Beam effects
-
-| Beacon | Beam color | Effect |
+| Domain | Available before Tier 4 | Starry additions |
 |---|---|---|
-| 🟨 Allthemodium | Gold | Slow pulse, sparkling End Rod particles |
-| 🟩 Vibranium | Green | Medium pulse, Happy Villager particles |
-| 🟪 Unobtainium | Purple | Fast pulse, a swirling halo and Portal particles |
+| Industry | Ore Luck, Fatigue Relief | Wireless Power for supported machines |
+| Vitality | Crop Growth, Sapling Growth, Fertility, Breeding, Feeding, **Pet Healing** | Sustenance keeps you fed with room for dessert |
+| Preservation | Hotbar repair | Inventory-wide Restoration, Pet Immunity, Second Life, Soul Preservation |
+| Environment | Night Vision, Hostile Weakening, Aquaculture | Decontamination clears Mekanism radiation |
+| Logistics | — | Inventory Charging and extra ore and mob drops |
+| Time | XP Boost | Accelerated machines and hives, faster Relic leveling |
 
-Beams only animate while the beacon is active (complete pyramid).
+### What follows you?
 
-## 🏆 Achievements
+**Soul Binding** lets multiple players share a Starry Beacon. Each player can bind to one beacon. Your personal benefits, including selected potion effects, inventory charging and repairs, follow you across dimensions even when the beacon chunk unloads. Machine acceleration, crop growth and radiation cleanup stay at the base. Removing the ATM Star Block suspends the link. Breaking the beacon ends it.
 
-| Advancement | How to earn it |
+**Second Life** saves you from a lethal hit, restores full health and protects you for ten seconds. Check the five-minute cooldown in Overview. **Soul Preservation** covers actual deaths, keeping inventory, armor, offhand equipment, Curios and XP. It includes handling for Corail Tombstone. Both abilities require a binding and can be switched off separately.
+
+### Beams and advancements
+
+The first three tiers pulse gold, green and violet. The Starry Beacon keeps the classic core behind peach glass. Look for the glint around the edge and the three beams converging into a five-point starburst every six seconds.
+
+Activate each tier to progress through the Enhanced Beacons advancement tree. Two hidden challenges involve pet settings. Your wolf would prefer you skip those.
+
+## Install or upgrade
+
+1. Download the matching JAR from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/enhanced-beacons-atm-10) or [GitHub Releases](https://github.com/kabirchawla2003/enhancedbeacons/releases).
+2. Close Minecraft and stop the server. Replace the previous Enhanced Beacons JAR in the instance's `mods` directory. Keep one version installed.
+3. Use the same version on the server and every client. Launch the pack and review the config if you have custom settings.
+
+## Configuration
+
+Edit `config/enhancedbeacons-common.toml` and restart. Keep your existing overrides when upgrading.
+
+| Setting | Purpose |
 |---|---|
-| Enhanced Beacons | Activate any enhanced beacon |
-| Allthemodium Awakened | Activate an Allthemodium Beacon |
-| Vibrant Vigil | Activate a Vibranium Beacon |
-| Beyond the Unobtainable | Activate an Unobtainium Beacon |
+| `tierN.baseBlock`, `tierN.rangeMultiplier`, `tierN.maxAmplifier` | Replace N with the tier number. Range uses a 50-block base. The Starry picker has its own level VIII cap. |
+| `effects.guiEffects` | Up to six valid choices for the first three tiers |
+| `effects.chosenBlacklist`, `effects.hideHarmfulEffects` | Filter the Starry picker. Instant effects are always excluded. |
+| `bonuses.<id>` | Enable or disable inherited passives globally |
+| `tier4.fastTickWhitelist`, `fastTick`, `machineEnergy` | Shared list for acceleration and wireless power. Defaults include Mekanism, Powah, Productive Bees and Modular Bees. |
+| `tier4.energyPerTick`, `repairPerTick` | Defaults of 32,000,000 FE/t and 20 durability/t |
+| `tier4.dropMultiplier`, `relicLeveling`, `relicLevelingMultiplier` | Ore, mob and equipped Relic bonuses |
+| `tier4.petImmortality`, `petVoidDamageIgnored`, `hungerLock`, `radiationRemoval` | Pet Immunity, Sustenance and Decontamination |
 
-Higher tiers also count the lower tiers you've already activated.
+Growth samples crops and saplings within ten blocks vertically. On busy servers, reduce range or narrow the machine allowlist to limit work per tick.
 
-## ⚙️ Configuration
+## Building
 
-`config/enhancedbeacons-common.toml` appears on first launch. You can tweak:
+Use JDK 21. The current [Gradle build](build.gradle) looks for Mekanism, Relics and Curios in a local ATM10 8.0 installation. Point those compile-only paths at your installation before building.
 
-- Base block IDs for each tier (`tierN.baseBlock`)
-- Range multipliers (`tierN.rangeMultiplier`)
-- Max level per tier (`tierN.maxAmplifier`, 0 = I, 1 = II, 2 = III, 3 = IV)
-
-- GUI effects (`effects.guiEffects`): the mob effects you can pick in the beacon GUI, by ID (for example `minecraft:speed`). Up to six are used.
-- Tier bonuses (`bonuses.<name>`): turn each automatic bonus on or off, for example `bonuses.ore_luck = false`. Every bonus is on by default.
-
-Config changes need a restart. Upgrading from an older version? Delete the old config so the new keys get written.
-
-⚠️ Tier 3 range makes crop and sapling growth more expensive on busy servers.
-
-## 🛠️ Building
-
-Requires JDK 21.
-
-```
+```sh
 ./gradlew build
 ```
 
-The jar lands in `build/libs/`.
-
-## 🧩 Compatibility
-
-Built for NeoForge 21.1.235 and Minecraft 1.21.1. Block IDs were checked against Allthemodium 3.0.1 from All the Mods 10 8.0, and it's been tested in game in that pack.
+The mod JAR is written to `build/libs/enhancedbeacons-2.0.0.jar`.
 
 ## 📜 License
 

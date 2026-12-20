@@ -26,7 +26,7 @@ public final class RelicBonuses {
         if (!isEquipped(player, event.getStack())) {
             return;
         }
-        if (BeaconBonuses.isWithinActiveTierFour(player)) {
+        if (BeaconBonuses.isWithinActiveTierFour(player, DomainAbility.RELICS)) {
             event.setDelta(event.getDelta() * EnhancedBeaconsConfig.TIER4_RELIC_LEVELING.get());
         }
     }

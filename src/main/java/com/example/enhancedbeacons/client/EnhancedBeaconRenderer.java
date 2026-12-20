@@ -2,6 +2,8 @@ package com.example.enhancedbeacons.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import org.joml.Vector3f;
 
@@ -29,8 +31,9 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class EnhancedBeaconRenderer implements BlockEntityRenderer<EnhancedBeaconBlockEntity> {
-    private static final int WHITE = 0xFFFFFF;
-    private static final int[] TIER_COLORS = {0xFFD45C, 0x6BFF9A, 0xB77BFF};
+    private static final int[] TIER_COLORS = {0xFFD45C, 0x6BFF9A, 0xB77BFF, 0xFFFFF2BF};
+    private static final int STAR_PERIOD = 120;
+    private final Map<EnhancedBeaconBlockEntity, Long> lastStarTick = new WeakHashMap<>();
     private static final float TIER3_HALO_INNER = 0.35F;
     private static final float TIER3_HALO_OUTER = 0.5F;
 
@@ -49,6 +52,15 @@ public class EnhancedBeaconRenderer implements BlockEntityRenderer<EnhancedBeaco
         BlockPos pos = beacon.getBlockPos();
         List<BeamSection> sections = collectSections(level, pos, tierColor);
         long gameTime = level.getGameTime();
+        if (tier == 4 && active) {
+            renderStarryBeam(poseStack, bufferSource, sections, gameTime, partialTick);
+            // A renderer can run several times per tick, including in shader passes.
+            if (lastStarTick.getOrDefault(beacon, -1L) != gameTime) {
+                lastStarTick.put(beacon, gameTime);
+                spawnStars(level, pos, gameTime);
+            }
+            return;
+        }
         float pulse = active ? pulse(gameTime + partialTick, tier) : 0.0F;
         float innerRadius = 0.2F + pulse;
         float glowRadius = 0.25F + pulse;
@@ -64,6 +76,35 @@ public class EnhancedBeaconRenderer implements BlockEntityRenderer<EnhancedBeaco
         }
         if (active) {
             spawnParticles(level, pos, tier, tierColor, gameTime, partialTick);
+        }
+    }
+
+    private static void renderStarryBeam(PoseStack poses, MultiBufferSource buffers, List<BeamSection> sections,
+                                         long gameTime, float partialTick) {
+        double phase = (gameTime % STAR_PERIOD + partialTick) * (2 * Math.PI / STAR_PERIOD);
+        // The three lower tiers fold into the core once per revolution.
+        float flare = (float) Math.pow(0.5 + 0.5 * Math.cos(phase), 8);
+        double orbit = 0.42 * (1 - flare);
+        int offset = 1;
+        for (int i = 0; i < sections.size(); i++) {
+            BeamSection section = sections.get(i);
+            int height = i == sections.size() - 1 ? BeaconRenderer.MAX_RENDER_Y : section.height - (i == 0 ? 1 : 0);
+            if (height == 0) continue;
+            BeaconRenderer.renderBeaconBeam(poses, buffers, BeaconRenderer.BEAM_LOCATION, partialTick, 1.0F,
+                    gameTime, offset, height, section.color, 0.24F + 0.13F * flare, 0.38F + 0.24F * flare);
+            for (int strand = 0; strand < 3; strand++) {
+                double angle = phase + strand * (2 * Math.PI / 3);
+                int color = 0xFF000000 | TIER_COLORS[strand];
+                if (i > 0) {
+                    color = FastColor.ARGB32.average(color, section.color);
+                }
+                poses.pushPose();
+                poses.translate(orbit * Math.cos(angle), 0, orbit * Math.sin(angle));
+                BeaconRenderer.renderBeaconBeam(poses, buffers, BeaconRenderer.BEAM_LOCATION, partialTick, 1.0F,
+                        gameTime, offset, height, color, 0.045F, 0.09F);
+                poses.popPose();
+            }
+            offset += section.height;
         }
     }
 
@@ -102,23 +143,45 @@ public class EnhancedBeaconRenderer implements BlockEntityRenderer<EnhancedBeaco
                     level.addParticle(ParticleTypes.END_ROD, x + Math.cos(angle) * radius, y + height, z + Math.sin(angle) * radius, 0.0D, 0.02D, 0.0D);
                 }
             }
-            default -> {
-                spawnHelix(level, random, color, x, y, z, time, 4, 0.8D, 0.15D, 24.0D, 1.3F, 0.6F);
-                spawnShockwave(level, random, color, x, y, z, time, 40.0D, 0.9D, 5.0D, 16.0D, 1.2F, 0.7F);
-                spawnStars(level, random, color, x, y, z, time);
-            }
         }
     }
 
-    private static void spawnStars(Level level, RandomSource random, int color, double x, double y, double z, double time) {
-        if (random.nextFloat() >= 0.5F) {
-            return;
+    private static void spawnStars(Level level, BlockPos pos, long gameTime) {
+        double x = pos.getX() + 0.5;
+        double y = pos.getY() + 1.0;
+        double z = pos.getZ() + 0.5;
+        if (gameTime % STAR_PERIOD == 0) {
+            StarParticleOptions spark = new StarParticleOptions(new Vector3f(1F, 0.84F, 0.54F), 0.16F);
+            // Trace each edge so the expanding five-point outline stays readable.
+            for (int i = 0; i < 10; i++) {
+                double angle = i * Math.PI / 5;
+                double next = angle + Math.PI / 5;
+                double speed = i % 2 == 0 ? 0.24 : 0.10;
+                double nextSpeed = i % 2 == 0 ? 0.10 : 0.24;
+                for (int step = 0; step < 3; step++) {
+                    double dx = Mth.lerp(step / 3.0, speed * Math.cos(angle), nextSpeed * Math.cos(next));
+                    double dz = Mth.lerp(step / 3.0, speed * Math.sin(angle), nextSpeed * Math.sin(next));
+                    level.addParticle(spark, x, y, z, dx, 0.085, dz);
+                }
+            }
         }
-        double height = random.nextDouble() * 24.0D;
-        double angle = time * 0.03D + random.nextDouble() * Math.PI * 2.0D;
-        double radius = 1.0D + random.nextDouble() * 2.5D;
-        Vector3f rgb = new Vector3f(FastColor.ARGB32.red(color) / 255.0F, FastColor.ARGB32.green(color) / 255.0F, FastColor.ARGB32.blue(color) / 255.0F);
-        level.addParticle(new StarParticleOptions(rgb, 0.35F), x + Math.cos(angle) * radius, y + height, z + Math.sin(angle) * radius, 0.0D, 0.01D, 0.0D);
+        RandomSource random = level.getRandom();
+        double angle = random.nextDouble() * Math.PI * 2;
+        if (gameTime % 10 == 0) {
+            // Follow the square outline just outside the glass, leaving the core clear.
+            double edge = 0.55 / Math.max(Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle)));
+            level.addParticle(new StarParticleOptions(new Vector3f(1F, 0.84F, 0.72F), 0.065F),
+                    x + edge * Math.cos(angle), y - 0.72 + random.nextDouble() * 0.56, z + edge * Math.sin(angle),
+                    0, 0.013, 0);
+        }
+        // Keep half the sparkles near eye level, with a wider field higher up.
+        boolean low = gameTime % 2 == 0;
+        double height = low ? random.nextDouble() * 5 : 5 + random.nextDouble() * 19;
+        double radius = 0.8 + random.nextDouble() * (low ? 2.2 : 3.7);
+        float size = 0.12F + random.nextFloat() * 0.07F;
+        level.addParticle(new StarParticleOptions(new Vector3f(1F, 0.95F, 0.75F), size),
+                x + radius * Math.cos(angle), y + height, z + radius * Math.sin(angle),
+                0.018 * Math.cos(angle), 0.085, 0.018 * Math.sin(angle));
     }
 
     private static void spawnHelix(Level level, RandomSource random, int color, double x, double y, double z, double time, int strands, double radius, double speed, double height, float scale, float chance) {

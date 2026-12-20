@@ -1,5 +1,7 @@
 package com.example.enhancedbeacons.bonus;
 
+import net.minecraft.server.level.ServerPlayer;
+import com.example.enhancedbeacons.block.StellarLinks;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -246,7 +248,7 @@ public final class BeaconBonuses {
         if (!EnhancedBeaconsConfig.PET_IMMORTALITY.get() || !(pet.getOwner() instanceof Player owner)) {
             return;
         }
-        if (!isWithinActiveTierFour(owner)) {
+        if (!isWithinActiveTierFour(owner, DomainAbility.PROTECTION)) {
             return;
         }
         DamageSource source = event.getSource();
@@ -265,7 +267,10 @@ public final class BeaconBonuses {
         }
     }
 
-    public static boolean isWithinActiveTierFour(Player owner) {
+    public static boolean isWithinActiveTierFour(Player owner, DomainAbility ability) {
+        if (owner instanceof ServerPlayer player && StellarLinks.grants(player, ability)) {
+            return true;
+        }
         Set<BlockPos> positions = TIER_FOUR_BEACONS.get(owner.level().dimension());
         if (positions == null) {
             return false;
@@ -273,11 +278,12 @@ public final class BeaconBonuses {
         Iterator<BlockPos> iterator = positions.iterator();
         while (iterator.hasNext()) {
             BlockPos pos = iterator.next();
+            if (!owner.level().hasChunkAt(pos)) continue;
             if (!(owner.level().getBlockEntity(pos) instanceof EnhancedBeaconBlockEntity beacon) || !beacon.isActive() || beacon.getTier() < 4) {
                 iterator.remove();
                 continue;
             }
-            if (owner.distanceToSqr(Vec3.atCenterOf(pos)) <= beacon.getRange() * beacon.getRange()) {
+            if (beacon.enabled(ability) && owner.distanceToSqr(Vec3.atCenterOf(pos)) <= beacon.getRange() * beacon.getRange()) {
                 return true;
             }
         }
@@ -306,7 +312,7 @@ public final class BeaconBonuses {
         if (!event.getState().is(ORES)) {
             return;
         }
-        if (isWithinActiveTierFour(breaker)) {
+        if (isWithinActiveTierFour(breaker, DomainAbility.DROPS)) {
             addExtraDrops(event.getDrops(), breaker);
         }
         int amplifier = boostAmplifier(breaker, TierBonus.ORE_LUCK, breaker.level().getGameTime());
@@ -322,7 +328,7 @@ public final class BeaconBonuses {
         if (!(event.getSource().getEntity() instanceof Player killer) || killer.level().isClientSide()) {
             return;
         }
-        if (event.getEntity() instanceof Player || !isWithinActiveTierFour(killer)) {
+        if (event.getEntity() instanceof Player || !isWithinActiveTierFour(killer, DomainAbility.DROPS)) {
             return;
         }
         addExtraDrops(event.getDrops(), killer);

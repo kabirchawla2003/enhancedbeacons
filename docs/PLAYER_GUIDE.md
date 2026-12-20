@@ -7,7 +7,7 @@ For All the Mods 10 8.x on Minecraft 1.21.1 with NeoForge.
 ## Install
 
 1. Open your ATM10 instance and download the Enhanced Beacons JAR for Minecraft 1.21.1.
-2. Put the JAR in the instance's `mods` folder and launch the game.
+2. Replace any older Enhanced Beacons JAR with the new JAR in the instance's `mods` folder and launch the game.
 3. For multiplayer, install the same version on the server and on each client.
 
 ## Craft the beacons
@@ -37,36 +37,43 @@ Each grid is shown from top to bottom. A dash denotes an empty slot.
 
 The higher-tier recipes use items from AllTheTweaks and AllTheCompressed in ATM10.
 
+### Starry
+
+Craft one Unobtainium Beacon with one ATM Star in any arrangement. Keep a separate ATM Star Block for the base.
+
 ## Activate a beacon
 
-1. Place the beacon outside The Other.
-2. Build a complete four-layer pyramid beneath it using the matching Allthemodium, Vibranium or Unobtainium blocks.
-3. Open the beacon GUI to see the completed layers and choose primary and secondary effects.
-4. Split the four available effect levels between the two selections. Clear a row to put all available levels into the other effect, subject to the tier cap.
+Place your beacon outside The Other. Tiers 1–3 require a four-layer pyramid of matching metal blocks. Use **Beacon Powers** to split four levels between primary and secondary powers, up to the tier cap.
 
-The automatic bonuses appear as icons in the GUI and stack as you upgrade. Hover over an icon to see its name.
+For Tier 4, place the beacon directly on one ATM Star Block. Open **Potion Effects** to search, select up to five effects and cycle each level. Use **Overview** to bind or unbind your soul and check Second Life.
 
-![Three beacon tiers](screenshots/tiers.png)
+Across all four tiers, select a Domain to toggle passives. Hover over names for descriptions. Changes save immediately. See the [Domain table](../README.md#six-domains) for the full list.
 
-![Beacon GUI](screenshots/gui.png)
+![First three beacon tiers](screenshots/tiers.png)
 
-## Beams and achievements
+## Advancements
 
-Each active beacon has its own beam color and particles: gold for Allthemodium, green for Vibranium, and purple with a halo for Unobtainium. Beams only pulse while the pyramid is complete.
+Activate a beacon to unlock Enhanced Beacons and the corresponding milestones. Higher tiers grant earlier milestones too.
 
-Achievements are in the advancements screen under Enhanced Beacons:
+- Allthemodium Awakened
+- Vibrant Vigil
+- Beyond the Unobtainable
+- Starry Bee(con)
 
-- **Enhanced Beacons:** activate any enhanced beacon.
-- **Allthemodium Awakened:** activate an Allthemodium Beacon.
-- **Vibrant Vigil:** activate a Vibranium Beacon.
-- **Beyond the Unobtainable:** activate an Unobtainium Beacon.
+<details>
+<summary>Two hidden pet advancements</summary>
+
+- **Heartless monster** — lower or disable Pet Healing.
+- **Herobrine is afraid of you...** — disable Pet Immunity.
+
+</details>
 
 ## If something looks wrong
 
-- **No beam or bonuses:** Check that all four layers use the matching block and that you are outside The Other.
+- **No beam or bonuses:** Check the matching four layers for Tiers 1–3 or the single ATM Star Block for Tier 4.
 - **Recipe missing:** Check that the relevant ATM10 dependencies are installed. Vibranium uses AllTheTweaks and Unobtainium uses AllTheCompressed.
 - **Multiplayer mismatch:** Check that the server and clients use the same mod version.
-- **A bonus or effect is missing from the GUI:** Check `config/enhancedbeacons-common.toml`. Each bonus can be turned off under `[bonuses]`, and the GUI effect list is under `[effects]`.
+- **A bonus or effect is missing from the GUI:** Check `config/enhancedbeacons-common.toml`. Check inherited passives under `[bonuses]`, Starry settings under `[tier4]` and picker filters under `[effects]`.
 - **Performance concerns:** Growth effects sample nearby crops and saplings. The highest tier has the largest range. The range multipliers can be adjusted in `config/enhancedbeacons-common.toml` and take effect after restarting.
 
 When reporting a problem, include the Minecraft, NeoForge, ATM10 and Enhanced Beacons versions, plus a relevant log or screenshot if available.

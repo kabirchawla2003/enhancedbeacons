@@ -6,6 +6,7 @@ import java.util.Set;
 
 import com.example.enhancedbeacons.block.EnhancedBeaconBlockEntity;
 import com.example.enhancedbeacons.bonus.TierBonus;
+import com.example.enhancedbeacons.menu.EnhancedBeaconMenu;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
@@ -32,6 +33,7 @@ public final class EnhancedBeaconsNetwork {
                 return;
             }
             BlockPos pos = payload.pos();
+            if (!(player.containerMenu instanceof EnhancedBeaconMenu menu) || !menu.getPos().equals(pos) || !menu.stillValid(player)) return;
             if (!(player.level().getBlockEntity(pos) instanceof EnhancedBeaconBlockEntity beacon) || beacon.getTier() < 4) {
                 return;
             }
@@ -55,7 +57,7 @@ public final class EnhancedBeaconsNetwork {
             }
             BlockPos pos = payload.pos();
             Level level = player.level();
-            if (!(level.getBlockEntity(pos) instanceof EnhancedBeaconBlockEntity beacon)) {
+            if (!(level.getBlockEntity(pos) instanceof EnhancedBeaconBlockEntity beacon) || beacon.getTier() == 4) {
                 return;
             }
             if (player.distanceToSqr(Vec3.atCenterOf(pos)) > 64.0D) {

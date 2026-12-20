@@ -1,5 +1,8 @@
 package com.example.enhancedbeacons.block;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.server.level.ServerLevel;
+import com.example.enhancedbeacons.bonus.BeaconBonuses;
 import javax.annotation.Nullable;
 
 import com.example.enhancedbeacons.EnhancedBeaconsRegistries;
@@ -41,6 +44,25 @@ public class EnhancedBeaconBlock extends BaseEntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, EnhancedBeaconsRegistries.ENHANCED_BEACON_BLOCK_ENTITY.get(), EnhancedBeaconBlockEntity::tick);
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
+                                   BlockPos neighbor, boolean moving) {
+        super.neighborChanged(state, level, pos, block, neighbor, moving);
+        if (tier == 4 && !level.isClientSide && neighbor.equals(pos.below())
+                && level.getBlockEntity(pos) instanceof EnhancedBeaconBlockEntity beacon) {
+            beacon.updateStarBase();
+        }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
+        if (tier == 4 && !next.is(this) && level instanceof ServerLevel server) {
+            BeaconBonuses.trackTierFour(server, pos, false);
+            StellarLinks.get(server).remove(server, pos);
+        }
+        super.onRemove(state, level, pos, next, moving);
     }
 
     @Override

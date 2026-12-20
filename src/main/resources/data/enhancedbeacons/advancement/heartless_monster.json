@@ -1,0 +1,23 @@
+{
+  "parent": "enhancedbeacons:activate_tier3",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "advancements.enhancedbeacons.heartless_monster.title"
+    },
+    "description": {
+      "translate": "advancements.enhancedbeacons.heartless_monster.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
